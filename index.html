@@ -115,18 +115,31 @@
   </nav>
 </div>
 
-<div class="modal-backdrop" id="modal">
+<div class="modal-backdrop show" id="modal">
   <form class="modal card" id="authForm">
-    <button type="button" class="modal-close" id="closeModal">×</button>
+    <button type="button" class="modal-close" id="closeModal" aria-label="बंद करें">×</button>
     <div class="brand modal-brand"><span class="brand-mark">j<span>j</span></span><span><b>JAN<span>CONNECT</span></b><small>अपनी पहचान, अपनी आवाज़, अपना भारत</small></span></div>
-    <h2>JANCONNECT में आपका स्वागत है</h2><p class="muted">डेमो शुरू करने के लिए अपना नाम लिखें।</p>
-    <label>आपका नाम<input id="authName" placeholder="जैसे: बृजेश बैरवा" required></label>
-    <button class="primary full" type="submit">शुरू करें →</button>
-    <small class="muted">यह फ्रंटएंड डेमो है। अभी वास्तविक पासवर्ड/अकाउंट सिस्टम जुड़ा नहीं है।</small>
+    <h2 id="authTitle">JANCONNECT में आपका स्वागत है</h2>
+    <p class="muted" id="authSubtitle">अपने अकाउंट में लॉगिन करें या नया अकाउंट बनाएं।</p>
+    <div id="nameField" class="auth-field">
+      <label for="authName">आपका नाम</label>
+      <input id="authName" type="text" autocomplete="name" placeholder="जैसे: बृजेश बैरवा">
+    </div>
+    <div class="auth-field">
+      <label for="authEmail">ईमेल</label>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+    </div>
+    <div class="auth-field">
+      <label for="authPassword">पासवर्ड</label>
+      <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="कम से कम 6 अक्षर" required>
+    </div>
+    <button class="primary full" type="submit" id="authSubmit">लॉगिन करें →</button>
+    <button type="button" class="auth-switch" id="authSwitch">नया अकाउंट बनाना है? साइन अप करें</button>
+    <small class="muted auth-note">आपका अकाउंट Firebase Authentication से सुरक्षित रूप से मैनेज होगा। अपना पासवर्ड किसी से साझा न करें।</small>
   </form>
 </div>
 <div class="toast" id="toast"></div>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 <script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {})); }</script>
 </body>
 </html>
