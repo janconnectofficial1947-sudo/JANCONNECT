@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155eef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/janconnect-icon.svg" type="image/svg+xml">
+<title>JANCONNECT — अपनी पहचान, अपनी आवाज़, अपना भारत</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#" data-page="home" aria-label="JANCONNECT home">
+      <span class="brand-mark">j<span>j</span></span>
+      <span><b>JAN<span>CONNECT</span></b><small>अपनी पहचान, अपनी आवाज़, अपना भारत</small></span>
+    </a>
+    <label class="search"><span>⌕</span><input id="globalSearch" placeholder="लोगों, पोस्ट और पेज को खोजें..." /></label>
+    <div class="top-actions">
+      <button class="icon-btn" title="सूचनाएं" id="notifications">♧<i></i></button>
+      <button class="avatar mini" id="topAvatar" title="प्रोफाइल">BB</button>
+      <button class="login-top" id="logoutBtn">लॉग आउट</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-user">
+        <div class="avatar large">BB</div>
+        <div><b id="sideName">बृजेश बैरवा</b><small>@brijeshbairwa</small></div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-page="home"><span>⌂</span> होम</button>
+        <button class="nav-item" data-page="explore"><span>⌕</span> एक्सप्लोर</button>
+        <button class="nav-item" data-page="friends"><span>♧</span> दोस्त</button>
+        <button class="nav-item" data-page="create"><span>＋</span> पोस्ट बनाएं</button>
+        <button class="nav-item" data-page="profile"><span>◉</span> मेरी प्रोफाइल</button>
+      </nav>
+      <div class="side-bottom">
+        <div class="side-promo"><b>भारत को जोड़ने का मंच</b><p>अपनी बात कहें, अपनी प्रतिभा दिखाएं और नए लोगों से जुड़ें।</p><span>🇮🇳 JANCONNECT</span></div>
+        <small>© 2026 JANCONNECT · डेमो संस्करण</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="homePage" class="page active">
+        <div class="welcome-row"><div><p class="eyebrow">आपका अपना सोशल नेटवर्क</p><h1>नमस्ते, <span id="welcomeName">बृजेश</span>! 👋</h1><p class="muted">आज आप क्या साझा करना चाहेंगे?</p></div><button class="primary" data-goto="create">＋ पोस्ट बनाएं</button></div>
+        <div class="stories card">
+          <div class="section-head"><h2>स्टोरीज़</h2><span class="muted">अपने दोस्तों की अपडेट देखें</span></div>
+          <div class="story-list">
+            <button class="story add-story" data-goto="create"><span>＋</span><small>आपकी स्टोरी</small></button>
+            <button class="story"><span class="story-avatar a1">AS</span><small>अमित शर्मा</small></button>
+            <button class="story"><span class="story-avatar a2">RK</span><small>रवि कुमार</small></button>
+            <button class="story"><span class="story-avatar a3">PK</span><small>पूजा कुमारी</small></button>
+            <button class="story"><span class="story-avatar a4">NK</span><small>नेहा</small></button>
+            <button class="story"><span class="story-avatar a5">＋</span><small>और देखें</small></button>
+          </div>
+        </div>
+        <div class="composer card">
+          <div class="avatar">BB</div><button class="composer-input" data-goto="create">आपके मन में क्या चल रहा है?</button>
+          <div class="composer-tools"><button data-goto="create">▧ फोटो</button><button data-goto="create">▷ वीडियो</button><button data-goto="create">☺ भावना</button></div>
+        </div>
+        <div id="feed" class="feed"></div>
+      </section>
+
+      <section id="explorePage" class="page">
+        <div class="page-heading"><p class="eyebrow">नई खोज</p><h1>एक्सप्लोर करें</h1><p class="muted">लोकप्रिय पोस्ट और नए क्रिएटर्स से जुड़ें।</p></div>
+        <div class="explore-grid">
+          <article class="explore-tile tile-blue"><span>🌄</span><h3>भारत की खूबसूरती</h3><p>यात्रा और प्रकृति</p></article>
+          <article class="explore-tile tile-pink"><span>🎬</span><h3>क्रिएटर्स कॉर्नर</h3><p>वीडियो और मनोरंजन</p></article>
+          <article class="explore-tile tile-orange"><span>💡</span><h3>आज की चर्चा</h3><p>विचार और बातचीत</p></article>
+        </div>
+        <h2 class="subheading">आपके लिए सुझाए गए लोग</h2><div id="suggestedPeople" class="people-grid"></div>
+      </section>
+
+      <section id="friendsPage" class="page">
+        <div class="page-heading"><p class="eyebrow">अपना नेटवर्क बढ़ाएं</p><h1>दोस्त</h1><p class="muted">लोगों से जुड़ें और बातचीत शुरू करें।</p></div>
+        <div class="card friends-card"><div class="section-head"><h2>आपके दोस्त</h2><span class="pill">3 दोस्त</span></div><div id="friendsList"></div></div>
+        <div class="card friends-card"><div class="section-head"><h2>लोग जिन्हें आप जान सकते हैं</h2></div><div id="friendSuggestions"></div></div>
+      </section>
+
+      <section id="createPage" class="page">
+        <div class="page-heading"><p class="eyebrow">अपनी आवाज़ साझा करें</p><h1>नई पोस्ट बनाएं</h1><p class="muted">आपकी पोस्ट आपके JANCONNECT समुदाय तक पहुंचेगी।</p></div>
+        <form id="postForm" class="card create-card">
+          <div class="post-author"><div class="avatar">BB</div><div><b id="createName">बृजेश बैरवा</b><small>🌐 सार्वजनिक</small></div></div>
+          <textarea id="postText" required placeholder="आपके मन में क्या चल रहा है?" rows="6"></textarea>
+          <div class="upload-row"><label class="upload-btn">▧ फोटो चुनें<input type="file" id="postImage" accept="image/*"></label><span id="fileName" class="muted">अभी कोई फोटो नहीं चुनी</span></div>
+          <div id="imagePreview" class="image-preview"></div>
+          <button class="primary publish-btn" type="submit">पोस्ट प्रकाशित करें →</button>
+        </form>
+      </section>
+
+      <section id="profilePage" class="page">
+        <div class="profile-cover"><div class="cover-glow"></div><span>अपनी पहचान, अपनी आवाज़, अपना भारत 🇮🇳</span></div>
+        <div class="card profile-card">
+          <div class="profile-top"><div class="avatar profile-avatar">BB</div><button class="outline" id="editProfile">प्रोफाइल संपादित करें</button></div>
+          <h1 id="profileName">बृजेश बैरवा <span class="verified">✓</span></h1><p class="muted">@brijeshbairwa · खंडार, राजस्थान, भारत</p>
+          <p>Dream · Create · Grow ✨</p>
+          <div class="stats"><div><b id="postCount">0</b><small>पोस्ट</small></div><div><b>245</b><small>दोस्त</small></div><div><b>1.2K</b><small>फॉलोअर्स</small></div></div>
+          <div class="profile-bio">अपने विचार, अपनी रचनात्मकता और अपने समुदाय के साथ आगे बढ़ें।</div>
+        </div>
+        <h2 class="subheading">आपकी पोस्ट</h2><div id="profileFeed" class="feed"></div>
+      </section>
+    </main>
+
+    <aside class="rightbar">
+      <div class="card trend-card"><div class="section-head"><h2>आज की चर्चा</h2><span>•••</span></div><a>#JANCONNECT</a><small>भारत का अपना सोशल नेटवर्क</small><a>#अपनीआवाज</a><small>अपनी बात सब तक पहुंचाएं</small><a>#DigitalIndia</a><small>डिजिटल भारत से जुड़ें</small></div>
+      <div class="card people-card"><div class="section-head"><h2>लोगों से जुड़ें</h2><a data-goto="friends">सभी देखें</a></div><div class="person"><div class="avatar a1">AS</div><div><b>अमित शर्मा</b><small>फोटोग्राफी</small></div><button class="follow">+</button></div><div class="person"><div class="avatar a2">PK</div><div><b>पूजा कुमारी</b><small>क्रिएटर</small></div><button class="follow">+</button></div><div class="person"><div class="avatar a3">RK</div><div><b>रवि कुमार</b><small>यात्रा प्रेमी</small></div><button class="follow">+</button></div></div>
+      <div class="right-footer">हमारा भारत, हमारा नेटवर्क।<br><b>JANCONNECT</b> · डेमो प्रोटोटाइप</div>
+    </aside>
+  </div>
+  <nav class="mobile-nav">
+    <button class="active" data-page="home"><span>⌂</span>होम</button><button data-page="explore"><span>⌕</span>खोजें</button><button data-page="create"><span>＋</span>बनाएं</button><button data-page="friends"><span>♧</span>दोस्त</button><button data-page="profile"><span>◉</span>प्रोफाइल</button>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <form class="modal card" id="authForm">
+    <button type="button" class="modal-close" id="closeModal">×</button>
+    <div class="brand modal-brand"><span class="brand-mark">j<span>j</span></span><span><b>JAN<span>CONNECT</span></b><small>अपनी पहचान, अपनी आवाज़, अपना भारत</small></span></div>
+    <h2>JANCONNECT में आपका स्वागत है</h2><p class="muted">डेमो शुरू करने के लिए अपना नाम लिखें।</p>
+    <label>आपका नाम<input id="authName" placeholder="जैसे: बृजेश बैरवा" required></label>
+    <button class="primary full" type="submit">शुरू करें →</button>
+    <small class="muted">यह फ्रंटएंड डेमो है। अभी वास्तविक पासवर्ड/अकाउंट सिस्टम जुड़ा नहीं है।</small>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {})); }</script>
+</body>
+</html>

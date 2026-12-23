@@ -1,0 +1,19 @@
+{
+  "name": "JANCONNECT",
+  "short_name": "JANCONNECT",
+  "description": "अपनी पहचान, अपनी आवाज़, अपना भारत।",
+  "lang": "hi-IN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fc",
+  "theme_color": "#155eef",
+  "icons": [
+    {
+      "src": "assets/janconnect-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
