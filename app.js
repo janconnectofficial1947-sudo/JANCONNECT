@@ -297,11 +297,20 @@ async function loadPeople(){
     });
 
     $("#friendsList").innerHTML=friends.map(u=>`
-      <div class="friend-row">
-        ${avatar(u)}
-        <div><b>${escapeHtml(u.displayName||"JANCONNECT यूजर")}</b><small>आपके दोस्त</small></div>
-      </div>
-    `).join("")||"<p>अभी आपके कोई दोस्त नहीं हैं।</p>";
+  <div class="friend-row">
+    ${avatar(u)}
+    <div>
+      <b>${escapeHtml(u.displayName||"JANCONNECT यूजर")}</b>
+      <small>आपके दोस्त</small>
+    </div>
+    <button type="button"
+      class="open-chat"
+      data-uid="${escapeHtml(u.uid)}"
+      data-name="${escapeHtml(u.displayName||"JANCONNECT यूजर")}">
+      मैसेज करें
+    </button>
+  </div>
+`).join("")||"<p>अभी आपके कोई दोस्त नहीं हैं।</p>";
 
   }catch(err){
     console.error("Friend system error:",err);
@@ -384,6 +393,116 @@ $("#friendSuggestions").addEventListener("click",e=>{
     handleFriendAction(btn.dataset.action,btn.dataset.id);
   }
 });
+let activeChatId = null;
+let activeChatFriend = null;
+let unsubscribeChat = null;
+
+$("#friendsList").addEventListener("click",async e=>{
+  const btn=e.target.closest(".open-chat");
+  if(!btn)return;
+
+  if(!currentUser)return;
+
+  try{
+    const friendId=btn.dataset.uid;
+    const friendName=btn.dataset.name;
+
+    const participants=[currentUser.uid,friendId].sort();
+    const conversationId=participants.join("_");
+
+    const conversationRef=doc(db,"conversations",conversationId);
+    const conversationSnap=await getDoc(conversationRef);
+
+    if(!conversationSnap.exists()){
+      await setDoc(conversationRef,{
+        participantIds:participants,
+        createdAt:serverTimestamp()
+      });
+    }
+
+    activeChatId=conversationId;
+    activeChatFriend=friendId;
+
+    $("#chatTitle").textContent=friendName+" से बातचीत";
+    $("#chatBox").style.display="block";
+    showPage("friends");
+
+    if(unsubscribeChat)unsubscribeChat();
+
+    const messagesQuery=query(
+      collection(db,"conversations",conversationId,"messages"),
+      orderBy("createdAt","asc")
+    );
+
+    unsubscribeChat=onSnapshot(messagesQuery,snapshot=>{
+      const messages=snapshot.docs.map(d=>d.data());
+
+      $("#chatMessages").innerHTML=messages.map(m=>{
+        const mine=m.senderId===currentUser.uid;
+        const time=m.createdAt?.toDate
+          ? m.createdAt.toDate().toLocaleString("hi-IN")
+          : "";
+
+        return `<div style="text-align:${mine?"right":"left"};margin:10px 0;">
+          <span style="display:inline-block;background:${mine?"#d9fdd3":"#eeeeee"};color:#222;padding:10px 14px;border-radius:12px;max-width:80%;overflow-wrap:anywhere;">
+            ${escapeHtml(m.text)}
+            <small style="display:block;font-size:10px;margin-top:5px;">${escapeHtml(time)}</small>
+          </span>
+        </div>`;
+      }).join("")||"<p class='muted'>अभी कोई मैसेज नहीं है। बातचीत शुरू करें।</p>";
+
+      $("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;
+    },err=>{
+      console.error(err);
+      toast("चैट लोड नहीं हुई।");
+    });
+
+  }catch(err){
+    console.error(err);
+    toast("चैट खोलने में समस्या हुई।");
+  }
+});
+
+$("#chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!currentUser||!activeChatId)return;
+
+  const text=$("#chatInput").value.trim();
+  if(!text)return;
+
+  const btn=$("#chatForm button[type=submit]");
+  btn.disabled=true;
+
+  try{
+    await addDoc(
+      collection(db,"conversations",activeChatId,"messages"),
+      {
+        senderId:currentUser.uid,
+        text,
+        createdAt:serverTimestamp()
+      }
+    );
+
+    $("#chatInput").value="";
+  }catch(err){
+    console.error(err);
+    toast("मैसेज नहीं भेजा गया।");
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+$("#closeChat").onclick=()=>{
+  $("#chatBox").style.display="none";
+  activeChatId=null;
+  activeChatFriend=null;
+
+  if(unsubscribeChat){
+    unsubscribeChat();
+    unsubscribeChat=null;
+  }
+};
 async function uploadMedia(file,folder){
   if(!currentUser)throw new Error("पहले लॉगिन करें।");
   if(!file) return null;
