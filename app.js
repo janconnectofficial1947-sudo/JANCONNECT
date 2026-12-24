@@ -6,7 +6,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, collection, addDoc, query,
-  orderBy, onSnapshot, serverTimestamp, getDoc, getDocs, deleteDoc
+  orderBy, onSnapshot, serverTimestamp, getDoc, getDocs,
+  deleteDoc, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
