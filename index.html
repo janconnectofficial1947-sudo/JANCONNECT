@@ -90,11 +90,17 @@
     <p class="muted">बातचीत शुरू करें।</p>
   </div>
 
-  <form id="chatForm" style="display:flex;gap:8px;">
-    <input id="chatInput" type="text" placeholder="अपना मैसेज लिखें..." required>
-    <button class="primary" type="submit">भेजें ➤</button>
-  </form>
-      </div>
+  
+<form id="chatForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+  <input id="chatInput" type="text" placeholder="अपना मैसेज लिखें..." style="flex:1;min-width:120px;" required>
+
+  <input id="chatMediaInput" type="file" accept="image/*,video/*" style="display:none;">
+
+  <button type="button" id="chatMediaBtn">📎 फोटो/वीडियो</button>
+
+  <button class="primary" type="submit">भेजें ➤</button>
+</form>
+        
 
       <section id="createPage" class="page">
         <div class="page-heading"><p class="eyebrow">अपनी आवाज़ साझा करें</p><h1>नई पोस्ट बनाएं</h1><p class="muted">आपकी पोस्ट आपके JANCONNECT समुदाय तक पहुंचेगी।</p></div>
