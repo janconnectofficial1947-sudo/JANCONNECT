@@ -6,7 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, collection, addDoc, query,
-  orderBy, onSnapshot, serverTimestamp, getDoc, deleteDoc
+  orderBy, onSnapshot, serverTimestamp, getDoc, getDocs, deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -84,15 +84,48 @@ function postCard(p){
     <div><b>${name}</b><small>${escapeHtml(formatTime(p.createdAt))} · 🌐 सार्वजनिक</small></div><button class="post-menu" type="button">•••</button></div>
     ${p.text?`<p class="post-text">${escapeHtml(p.text)}</p>`:""}
     ${p.mediaUrl?(p.mediaType==="video"?`<video class="post-media" controls playsinline preload="metadata" src="${escapeHtml(p.mediaUrl)}"></video>`:`<img class="post-media" loading="lazy" src="${escapeHtml(p.mediaUrl)}" alt="पोस्ट फोटो">`):""}
-    <div class="post-actions"><button class="like-btn" type="button" data-id="${escapeHtml(p.id)}">♡ पसंद</button><button class="comment-btn" type="button" data-id="${escapeHtml(p.id)}">▢ टिप्पणी</button><button class="share-btn" type="button" data-id="${escapeHtml(p.id)}">↗ साझा करें</button></div>
+    <div class="post-actions"><button class="like-btn" type="button" data-id="${escapeHtml(p.id)}">♡ पसंद <span class="like-count">…</span></button><button class="comment-btn" type="button" data-id="${escapeHtml(p.id)}">▢ टिप्पणी <span class="comment-count">…</span></button><button class="share-btn" type="button" data-id="${escapeHtml(p.id)}">↗ साझा करें</button></div>
   </article>`;
+}
+async function refreshPostCounts(card, postId){
+  try{
+    const [likesSnap,commentsSnap,ownLike]=await Promise.all([
+      getDocs(collection(db,"posts",postId,"likes")),
+      getDocs(collection(db,"posts",postId,"comments")),
+      currentUser?getDoc(doc(db,"posts",postId,"likes",currentUser.uid)):Promise.resolve(null)
+    ]);
+    const likeCount=card.querySelector(".like-count"),commentCount=card.querySelector(".comment-count"),likeBtn=card.querySelector(".like-btn");
+    if(likeCount)likeCount.textContent=String(likesSnap.size);
+    if(commentCount)commentCount.textContent=String(commentsSnap.size);
+    if(likeBtn&&ownLike?.exists())likeBtn.classList.add("liked");
+  }catch(err){console.error("Post count load failed",err);}
 }
 function renderPosts(target="#feed",list=posts){
   const el=$(target); if(!el)return;
   el.innerHTML=list.length?list.map(postCard).join(""):'<div class="card post-card"><p class="muted">अभी कोई वास्तविक पोस्ट नहीं है। पहली पोस्ट आप बनाएं!</p></div>';
-  $$(".comment-btn").forEach(b=>b.onclick=async()=>{if(!currentUser){showAuth(true);return}const message=prompt("अपनी टिप्पणी लिखें:");if(!message||!message.trim())return;try{await addDoc(collection(db,"posts",b.dataset.id,"comments"),{uid:currentUser.uid,authorName:currentUser.displayName||currentUser.email,text:message.trim(),createdAt:serverTimestamp()});toast("टिप्पणी प्रकाशित हो गई।")}catch(e){console.error(e);toast("टिप्पणी नहीं जुड़ पाई।")}});
-  $$(".like-btn").forEach(b=>b.onclick=async()=>{if(!currentUser){showAuth(true);return}const ref=doc(db,"posts",b.dataset.id,"likes",currentUser.uid);try{const snap=await getDoc(ref);if(snap.exists()){await deleteDoc(ref);b.textContent="♡ पसंद"}else{await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp()});b.textContent="♥ पसंद"}}catch(e){console.error(e);toast("लाइक नहीं हो पाया। Firestore Rules जांचें।")}});
-  $$(".share-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("वेबसाइट लिंक कॉपी हो गया।")}catch{toast("अपना वेबसाइट लिंक दोस्तों के साथ साझा करें।")}});
+  el.querySelectorAll(".post-card .like-btn").forEach(b=>b.onclick=async()=>{
+    if(!currentUser){showAuth(true);return}
+    const card=b.closest(".post-card"),ref=doc(db,"posts",b.dataset.id,"likes",currentUser.uid);
+    b.disabled=true;
+    try{
+      const snap=await getDoc(ref);
+      if(snap.exists())await deleteDoc(ref);else await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp()});
+      await refreshPostCounts(card,b.dataset.id);
+    }catch(e){console.error(e);toast("लाइक नहीं हो पाया। Firestore Rules जांचें।")}
+    finally{b.disabled=false}
+  });
+  el.querySelectorAll(".post-card .comment-btn").forEach(b=>b.onclick=async()=>{
+    if(!currentUser){showAuth(true);return}
+    const message=prompt("अपनी टिप्पणी लिखें:");
+    if(!message||!message.trim())return;
+    try{
+      await addDoc(collection(db,"posts",b.dataset.id,"comments"),{uid:currentUser.uid,authorName:currentUser.displayName||currentUser.email,text:message.trim(),createdAt:serverTimestamp()});
+      await refreshPostCounts(b.closest(".post-card"),b.dataset.id);
+      toast("टिप्पणी प्रकाशित हो गई।");
+    }catch(e){console.error(e);toast("टिप्पणी नहीं जुड़ पाई। Firestore Rules जांचें।")}
+  });
+  el.querySelectorAll(".post-card .share-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("वेबसाइट लिंक कॉपी हो गया।")}catch{toast("अपना वेबसाइट लिंक दोस्तों के साथ साझा करें।")}});
+  el.querySelectorAll(".post-card").forEach(card=>{const b=card.querySelector(".like-btn");if(b)refreshPostCounts(card,b.dataset.id)});
 }
 function renderProfile(){
   if(!currentUser)return;
