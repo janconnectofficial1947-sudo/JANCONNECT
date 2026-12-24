@@ -32,7 +32,6 @@ let currentUser = null;
 let posts = [];
 let unsubscribeFeed = null;
 let authMode = "login";
-const people=[["अमित शर्मा","AS","फोटोग्राफी"],["रवि कुमार","RK","यात्रा प्रेमी"],["पूजा कुमारी","PK","कंटेंट क्रिएटर"],["नेहा कुमारी","NK","डिजाइनर"]];
 
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800)}
 function initials(name="JANCONNECT"){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"JC"}
@@ -220,11 +219,171 @@ function subscribeFeed(){
     console.error(err);toast("पोस्ट लोड नहीं हुईं। Firestore Rules जांचें।");
   });
 }
-function personRow(p,action="जुड़ें"){return `<div class="friend-row"><div class="avatar">${p[1]}</div><div><b>${p[0]}</b><small>${p[2]}</small></div><button type="button">${action}</button></div>`}
-$("#friendsList").innerHTML=[people[0],people[1],people[2]].map(p=>personRow(p,"मैसेज")).join("");
-$("#friendSuggestions").innerHTML=people.slice(1).map(p=>personRow(p)).join("");
-$("#suggestedPeople").innerHTML=people.map(p=>`<div class="card suggestion"><div class="avatar">${p[1]}</div><b>${p[0]}</b><small>${p[2]}</small><button class="connect-btn" type="button">＋ जुड़ें</button></div>`).join("");
-$$(".connect-btn,.friend-row button,.follow").forEach(b=>b.addEventListener("click",()=>toast("दोस्तों की वास्तविक सुविधा अगले अपडेट में जोड़ी जाएगी।")));
+async function loadPeople(){
+  if(!currentUser)return;
+
+  try{
+    const uid=currentUser.uid;
+
+    const [usersSnap,sentSnap,receivedSnap,friendsSentSnap,friendsReceivedSnap]=await Promise.all([
+      getDocs(collection(db,"users")),
+      getDocs(query(collection(db,"friendRequests"),where("senderId","==",uid))),
+      getDocs(query(collection(db,"friendRequests"),where("receiverId","==",uid))),
+      getDocs(query(collection(db,"friendships"),where("senderId","==",uid))),
+      getDocs(query(collection(db,"friendships"),where("receiverId","==",uid)))
+    ]);
+
+    const users=usersSnap.docs.map(d=>({uid:d.id,...d.data()}))
+      .filter(u=>u.uid!==uid);
+
+    const sent=sentSnap.docs.map(d=>({id:d.id,...d.data()}));
+    const received=receivedSnap.docs.map(d=>({id:d.id,...d.data()}));
+    const friendships=[...friendsSentSnap.docs,...friendsReceivedSnap.docs]
+      .map(d=>({id:d.id,...d.data()}));
+
+    const friendIds=new Set(friendships.map(f=>
+      f.senderId===uid?f.receiverId:f.senderId
+    ));
+
+    const pendingSent=new Set(sent.filter(r=>r.status==="pending").map(r=>r.receiverId));
+    const pendingReceived=new Set(received.filter(r=>r.status==="pending").map(r=>r.senderId));
+
+    const avatar=(u)=>{
+      const name=escapeHtml(u.displayName||"JANCONNECT यूजर");
+      return u.photoURL
+        ? `<div class="avatar"><img src="${escapeHtml(u.photoURL)}" alt="${name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>`
+        : `<div class="avatar">${escapeHtml(initials(u.displayName||"JC"))}</div>`;
+    };
+
+    $("#suggestedPeople").innerHTML=users.map(u=>{
+      let button="＋ जुड़ें";
+      let action="send";
+
+      if(friendIds.has(u.uid)){
+        button="दोस्त हैं";
+        action="none";
+      }else if(pendingSent.has(u.uid)){
+        button="रिक्वेस्ट भेजी";
+        action="none";
+      }else if(pendingReceived.has(u.uid)){
+        button="रिक्वेस्ट आई है";
+        action="none";
+      }
+
+      return `<div class="card suggestion">
+        ${avatar(u)}
+        <b>${escapeHtml(u.displayName||"JANCONNECT यूजर")}</b>
+        <small>JANCONNECT सदस्य</small>
+        <button class="connect-btn" data-action="${action}" data-uid="${escapeHtml(u.uid)}" type="button">${button}</button>
+      </div>`;
+    }).join("")||"<p>अभी कोई दूसरा रजिस्टर्ड यूजर नहीं है।</p>";
+
+    const incoming=received.filter(r=>r.status==="pending");
+    $("#friendSuggestions").innerHTML=incoming.map(r=>{
+      const person=usersSnap.docs.find(d=>d.id===r.senderId);
+      const u=person?{uid:person.id,...person.data()}:{displayName:r.senderName||"JANCONNECT यूजर"};
+      return `<div class="friend-row">
+        ${avatar(u)}
+        <div><b>${escapeHtml(u.displayName||"JANCONNECT यूजर")}</b><small>फ्रेंड रिक्वेस्ट</small></div>
+        <button data-action="accept" data-id="${escapeHtml(r.id)}" type="button">स्वीकार करें</button>
+        <button data-action="reject" data-id="${escapeHtml(r.id)}" type="button">अस्वीकार</button>
+      </div>`;
+    }).join("")||"<p>अभी कोई नई फ्रेंड रिक्वेस्ट नहीं है।</p>";
+
+    const friends=friendships.map(f=>{
+      const friendId=f.senderId===uid?f.receiverId:f.senderId;
+      const person=usersSnap.docs.find(d=>d.id===friendId);
+      return person?{uid:person.id,...person.data()}:{uid:friendId,displayName:"JANCONNECT यूजर"};
+    });
+
+    $("#friendsList").innerHTML=friends.map(u=>`
+      <div class="friend-row">
+        ${avatar(u)}
+        <div><b>${escapeHtml(u.displayName||"JANCONNECT यूजर")}</b><small>आपके दोस्त</small></div>
+      </div>
+    `).join("")||"<p>अभी आपके कोई दोस्त नहीं हैं।</p>";
+
+  }catch(err){
+    console.error("Friend system error:",err);
+    toast("यूजर सूची लोड नहीं हुई। कृपया दोबारा कोशिश करें।");
+  }
+}
+
+async function handleFriendAction(action,id){
+  if(!currentUser)return;
+
+  try{
+    if(action==="send"){
+      const receiverId=id;
+      const users=await getDocs(collection(db,"users"));
+      const receiver=users.docs.find(d=>d.id===receiverId);
+      const senderName=currentUser.displayName||"JANCONNECT यूजर";
+      const receiverName=receiver?.data().displayName||"JANCONNECT यूजर";
+
+      await addDoc(collection(db,"friendRequests"),{
+        senderId:currentUser.uid,
+        senderName,
+        receiverId,
+        receiverName,
+        status:"pending",
+        createdAt:serverTimestamp()
+      });
+
+      toast("फ्रेंड रिक्वेस्ट भेज दी गई!");
+    }
+
+    if(action==="accept"){
+      const requests=await getDoc(doc(db,"friendRequests",id));
+      if(!requests.exists())throw new Error("रिक्वेस्ट नहीं मिली।");
+
+      const request=requests.data();
+      const batch=writeBatch(db);
+
+      batch.update(doc(db,"friendRequests",id),{
+        status:"accepted",
+        updatedAt:serverTimestamp()
+      });
+
+      batch.set(doc(db,"friendships",id),{
+        senderId:request.senderId,
+        receiverId:request.receiverId,
+        createdAt:serverTimestamp()
+      });
+
+      await batch.commit();
+      toast("फ्रेंड रिक्वेस्ट स्वीकार हो गई!");
+    }
+
+    if(action==="reject"){
+      await setDoc(doc(db,"friendRequests",id),{
+        status:"rejected",
+        updatedAt:serverTimestamp()
+      },{merge:true});
+
+      toast("फ्रेंड रिक्वेस्ट अस्वीकार कर दी गई।");
+    }
+
+    await loadPeople();
+
+  }catch(err){
+    console.error(err);
+    toast(err.message||"यह काम पूरा नहीं हो पाया।");
+  }
+}
+
+$("#suggestedPeople").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-action]");
+  if(btn&&btn.dataset.action!=="none"){
+    handleFriendAction(btn.dataset.action,btn.dataset.uid);
+  }
+});
+
+$("#friendSuggestions").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-action]");
+  if(btn){
+    handleFriendAction(btn.dataset.action,btn.dataset.id);
+  }
+});
 async function uploadMedia(file,folder){
   if(!currentUser)throw new Error("पहले लॉगिन करें।");
   if(!file) return null;
@@ -295,6 +454,19 @@ $("#globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){showPage("
 setAuthMode("login");
 onAuthStateChanged(auth,user=>{
   currentUser=user;
-  if(user){updateUser();showAuth(false);subscribeFeed();}
-  else{if(unsubscribeFeed)unsubscribeFeed();posts=[];renderPosts();showAuth(true);}
+  if(user){
+    updateUser();
+    showAuth(false);
+    subscribeFeed();
+    loadPeople();
+  }
+  else{
+    if(unsubscribeFeed)unsubscribeFeed();
+    posts=[];
+    renderPosts();
+    $("#friendsList").innerHTML="";
+    $("#friendSuggestions").innerHTML="";
+    $("#suggestedPeople").innerHTML="";
+    showAuth(true);
+  }
 });
