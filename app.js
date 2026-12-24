@@ -463,35 +463,49 @@ $("#friendsList").addEventListener("click",async e=>{
   }
 });
 
+
+$("#chatMediaBtn").addEventListener("click",()=>{
+  $("#chatMediaInput").click();
+});
+
 $("#chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
-
   if(!currentUser||!activeChatId)return;
 
   const text=$("#chatInput").value.trim();
-  if(!text)return;
+  const file=$("#chatMediaInput").files[0];
+
+  if(!text&&!file)return;
 
   const btn=$("#chatForm button[type=submit]");
   btn.disabled=true;
 
   try{
-    await addDoc(
-      collection(db,"conversations",activeChatId,"messages"),
-      {
-        senderId:currentUser.uid,
-        text,
-        createdAt:serverTimestamp()
-      }
-    );
+    let media=null;
+
+    if(file){
+      media=await uploadMedia(file,"chat");
+    }
+
+    await addDoc(collection(db,"conversations",activeChatId,"messages"),{
+      senderId:currentUser.uid,
+      text:text||"📎 मीडिया",
+      mediaUrl:media?.url||null,
+      mediaType:media?.type||null,
+      createdAt:serverTimestamp()
+    });
 
     $("#chatInput").value="";
+    $("#chatMediaInput").value="";
+    toast("मैसेज भेज दिया गया!");
   }catch(err){
     console.error(err);
-    toast("मैसेज नहीं भेजा गया।");
+    toast(err.message||"मैसेज नहीं भेजा गया।");
   }finally{
     btn.disabled=false;
   }
 });
+
 
 $("#closeChat").onclick=()=>{
   $("#chatBox").style.display="none";
