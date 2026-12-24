@@ -199,17 +199,8 @@ el.querySelectorAll(".post-card .comment-btn").forEach(b=>b.onclick=()=>{
 
   panel.addEventListener("remove",stop);
 });
-  
-    if(!currentUser){showAuth(true);return}
-    const message=prompt("अपनी टिप्पणी लिखें:");
-    if(!message||!message.trim())return;
-    try{
-      await addDoc(collection(db,"posts",b.dataset.id,"comments"),{uid:currentUser.uid,authorName:currentUser.displayName||currentUser.email,text:message.trim(),createdAt:serverTimestamp()});
-      await refreshPostCounts(b.closest(".post-card"),b.dataset.id);
-      toast("टिप्पणी प्रकाशित हो गई।");
-    }catch(e){console.error(e);toast("टिप्पणी नहीं जुड़ पाई। Firestore Rules जांचें।")}
-  });
-  el.querySelectorAll(".post-card .share-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("वेबसाइट लिंक कॉपी हो गया।")}catch{toast("अपना वेबसाइट लिंक दोस्तों के साथ साझा करें।")}});
+
+el.querySelectorAll(".post-card .share-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("वेबसाइट लिंक कॉपी हो गया।")}catch{toast("अपना वेबसाइट लिंक दोस्तों के साथ साझा करें।")}});
   el.querySelectorAll(".post-card").forEach(card=>{const b=card.querySelector(".like-btn");if(b)refreshPostCounts(card,b.dataset.id)});
 }
 function renderProfile(){
