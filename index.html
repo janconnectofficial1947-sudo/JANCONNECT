@@ -79,6 +79,22 @@
         <div class="card friends-card"><div class="section-head"><h2>आपके दोस्त</h2><span class="pill">3 दोस्त</span></div><div id="friendsList"></div></div>
         <div class="card friends-card"><div class="section-head"><h2>लोग जिन्हें आप जान सकते हैं</h2></div><div id="friendSuggestions"></div></div>
       </section>
+      
+      <div class="card friends-card" id="chatBox" style="display:none;">
+  <div class="section-head">
+    <h2 id="chatTitle">निजी बातचीत</h2>
+    <button type="button" id="closeChat">बंद करें ×</button>
+  </div>
+
+  <div id="chatMessages" style="height:300px;overflow-y:auto;padding:12px;">
+    <p class="muted">बातचीत शुरू करें।</p>
+  </div>
+
+  <form id="chatForm" style="display:flex;gap:8px;">
+    <input id="chatInput" type="text" placeholder="अपना मैसेज लिखें..." required>
+    <button class="primary" type="submit">भेजें ➤</button>
+  </form>
+      </div>
 
       <section id="createPage" class="page">
         <div class="page-heading"><p class="eyebrow">अपनी आवाज़ साझा करें</p><h1>नई पोस्ट बनाएं</h1><p class="muted">आपकी पोस्ट आपके JANCONNECT समुदाय तक पहुंचेगी।</p></div>
