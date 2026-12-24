@@ -1,11 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, updateProfile
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, collection, addDoc, query,
-  orderBy, onSnapshot, serverTimestamp
+  orderBy, onSnapshot, serverTimestamp, getDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -18,6 +19,9 @@ const firebaseConfig = {
   measurementId: "G-83NYBZWFZ8"
 };
 
+const supabase = createClient("https://ghtwavuotzivqyoskmcd.supabase.co", "sb_publishable_tmXVOovUM6gHGLyLvZFsvw_8P9IB98F", {
+  accessToken: async () => (await auth.currentUser?.getIdToken(false)) ?? null
+});
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -52,7 +56,7 @@ function updateUser(){
   $("#profileName").innerHTML=escapeHtml(name)+' <span class="verified">✓</span>';
   $("#welcomeName").textContent=name.split(/[ _.-]/)[0];
   $("#topAvatar").textContent=initials(name);
-  $$(".side-user .avatar,.composer .avatar,.post-author .avatar,.profile-avatar").forEach(x=>x.textContent=initials(name));
+  $$(".side-user .avatar,.composer .avatar,.post-author .avatar,.profile-avatar").forEach(x=>{if(currentUser.photoURL){x.textContent="";x.style.backgroundImage=`url("${currentUser.photoURL}")`;x.style.backgroundSize="cover";x.style.backgroundPosition="center";}else{x.textContent=initials(name)}});
   $("#logoutBtn").textContent="लॉग आउट";
 }
 function showPage(page){
@@ -78,15 +82,16 @@ function postCard(p){
   return `<article class="card post-card">
     <div class="post-head"><div class="avatar">${escapeHtml(initials(p.authorName||"JC"))}</div>
     <div><b>${name}</b><small>${escapeHtml(formatTime(p.createdAt))} · 🌐 सार्वजनिक</small></div><button class="post-menu" type="button">•••</button></div>
-    <p class="post-text">${escapeHtml(p.text)}</p>
-    <div class="post-actions"><button class="like-btn" type="button" data-id="${escapeHtml(p.id)}">♡ पसंद</button><button class="comment-btn" type="button">▢ टिप्पणी</button><button class="share-btn" type="button" data-id="${escapeHtml(p.id)}">↗ साझा करें</button></div>
+    ${p.text?`<p class="post-text">${escapeHtml(p.text)}</p>`:""}
+    ${p.mediaUrl?(p.mediaType==="video"?`<video class="post-media" controls playsinline preload="metadata" src="${escapeHtml(p.mediaUrl)}"></video>`:`<img class="post-media" loading="lazy" src="${escapeHtml(p.mediaUrl)}" alt="पोस्ट फोटो">`):""}
+    <div class="post-actions"><button class="like-btn" type="button" data-id="${escapeHtml(p.id)}">♡ पसंद</button><button class="comment-btn" type="button" data-id="${escapeHtml(p.id)}">▢ टिप्पणी</button><button class="share-btn" type="button" data-id="${escapeHtml(p.id)}">↗ साझा करें</button></div>
   </article>`;
 }
 function renderPosts(target="#feed",list=posts){
   const el=$(target); if(!el)return;
   el.innerHTML=list.length?list.map(postCard).join(""):'<div class="card post-card"><p class="muted">अभी कोई वास्तविक पोस्ट नहीं है। पहली पोस्ट आप बनाएं!</p></div>';
-  $$(".comment-btn").forEach(b=>b.onclick=()=>toast("टिप्पणी सुविधा अगले अपडेट में जोड़ी जाएगी।"));
-  $$(".like-btn").forEach(b=>b.onclick=()=>toast("लाइक सुविधा अगले अपडेट में जोड़ी जाएगी।"));
+  $$(".comment-btn").forEach(b=>b.onclick=async()=>{if(!currentUser){showAuth(true);return}const message=prompt("अपनी टिप्पणी लिखें:");if(!message||!message.trim())return;try{await addDoc(collection(db,"posts",b.dataset.id,"comments"),{uid:currentUser.uid,authorName:currentUser.displayName||currentUser.email,text:message.trim(),createdAt:serverTimestamp()});toast("टिप्पणी प्रकाशित हो गई।")}catch(e){console.error(e);toast("टिप्पणी नहीं जुड़ पाई।")}});
+  $$(".like-btn").forEach(b=>b.onclick=async()=>{if(!currentUser){showAuth(true);return}const ref=doc(db,"posts",b.dataset.id,"likes",currentUser.uid);try{const snap=await getDoc(ref);if(snap.exists()){await deleteDoc(ref);b.textContent="♡ पसंद"}else{await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp()});b.textContent="♥ पसंद"}}catch(e){console.error(e);toast("लाइक नहीं हो पाया। Firestore Rules जांचें।")}});
   $$(".share-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("वेबसाइट लिंक कॉपी हो गया।")}catch{toast("अपना वेबसाइट लिंक दोस्तों के साथ साझा करें।")}});
 }
 function renderProfile(){
@@ -110,17 +115,31 @@ $("#friendsList").innerHTML=[people[0],people[1],people[2]].map(p=>personRow(p,"
 $("#friendSuggestions").innerHTML=people.slice(1).map(p=>personRow(p)).join("");
 $("#suggestedPeople").innerHTML=people.map(p=>`<div class="card suggestion"><div class="avatar">${p[1]}</div><b>${p[0]}</b><small>${p[2]}</small><button class="connect-btn" type="button">＋ जुड़ें</button></div>`).join("");
 $$(".connect-btn,.friend-row button,.follow").forEach(b=>b.addEventListener("click",()=>toast("दोस्तों की वास्तविक सुविधा अगले अपडेट में जोड़ी जाएगी।")));
-$("#postImage").disabled=true;
-$("#postImage").title="फोटो अपलोड Firebase Storage जोड़ने के बाद उपलब्ध होगा";
-$("#postImage").addEventListener("change",e=>{const f=e.target.files[0];$("#fileName").textContent=f?f.name:"अभी कोई फोटो नहीं चुनी";});
+async function uploadMedia(file,folder){
+  if(!currentUser)throw new Error("पहले लॉगिन करें।");
+  if(!file) return null;
+  const allowed=file.type.startsWith("image/")||file.type.startsWith("video/");
+  if(!allowed)throw new Error("केवल फोटो या वीडियो चुनें।");
+  const max=file.type.startsWith("video/")?50:15;
+  if(file.size>max*1024*1024)throw new Error(`फाइल ${max} MB से छोटी होनी चाहिए।`);
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`${currentUser.uid}/${folder}/${Date.now()}_${safeName}`;
+  const {error}=await supabase.storage.from("janconnect-media").upload(path,file,{upsert:false,contentType:file.type});
+  if(error)throw error;
+  const {data}=supabase.storage.from("janconnect-media").getPublicUrl(path);
+  return {url:data.publicUrl,type:file.type.startsWith("video/")?"video":"image"};
+}
+$("#postImage").addEventListener("change",e=>{const f=e.target.files[0];$("#fileName").textContent=f?f.name:"अभी कोई फोटो या वीडियो नहीं चुना";$("#imagePreview").innerHTML="";if(f){const url=URL.createObjectURL(f);$("#imagePreview").innerHTML=f.type.startsWith("video/")?`<video controls playsinline src="${url}" class="post-media"></video>`:`<img src="${url}" class="post-media" alt="चुनी गई फोटो">`;}});
+$("#profilePhoto").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const media=await uploadMedia(f,"profile");await updateProfile(currentUser,{photoURL:media.url});await setDoc(doc(db,"users",currentUser.uid),{photoURL:media.url,updatedAt:serverTimestamp()},{merge:true});$$(".profile-avatar,.side-user .avatar,.composer .avatar,.post-author .avatar").forEach(x=>{x.textContent="";x.style.backgroundImage=`url("${media.url}")`;x.style.backgroundSize="cover";x.style.backgroundPosition="center"});toast("प्रोफाइल फोटो अपडेट हो गई।")}catch(err){console.error(err);toast(err.message||"फोटो अपलोड नहीं हुई।")}finally{e.target.value=""}});
 $("#postForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!currentUser){showAuth(true);return}
-  const text=$("#postText").value.trim(); if(!text)return;
+  const text=$("#postText").value.trim(); const file=$("#postImage").files[0]; if(!text&&!file){toast("पोस्ट में टेक्स्ट या फोटो/वीडियो जोड़ें।");return}
   const btn=$("#postForm button[type=submit]");btn.disabled=true;btn.textContent="प्रकाशित हो रही है...";
   try{
-    await addDoc(collection(db,"posts"),{authorId:currentUser.uid,authorName:currentUser.displayName||currentUser.email.split("@")[0],text,createdAt:serverTimestamp()});
-    $("#postForm").reset();$("#imagePreview").innerHTML="";$("#fileName").textContent="अभी कोई फोटो नहीं चुनी";showPage("home");toast("आपकी पोस्ट ऑनलाइन प्रकाशित हो गई!");
+    const media= file ? await uploadMedia(file,"posts") : null;
+    await addDoc(collection(db,"posts"),{authorId:currentUser.uid,authorName:currentUser.displayName||currentUser.email.split("@")[0],text,mediaUrl:media?.url||"",mediaType:media?.type||"",createdAt:serverTimestamp()});
+    $("#postForm").reset();$("#imagePreview").innerHTML="";$("#fileName").textContent="अभी कोई फोटो या वीडियो नहीं चुना";showPage("home");toast("आपकी पोस्ट ऑनलाइन प्रकाशित हो गई!");
   }catch(err){console.error(err);toast("पोस्ट सेव नहीं हुई। Firestore Database और Rules जांचें।")}
   finally{btn.disabled=false;btn.textContent="पोस्ट प्रकाशित करें →"}
 });

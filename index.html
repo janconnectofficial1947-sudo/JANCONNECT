@@ -85,7 +85,7 @@
         <form id="postForm" class="card create-card">
           <div class="post-author"><div class="avatar">BB</div><div><b id="createName">बृजेश बैरवा</b><small>🌐 सार्वजनिक</small></div></div>
           <textarea id="postText" required placeholder="आपके मन में क्या चल रहा है?" rows="6"></textarea>
-          <div class="upload-row"><label class="upload-btn">▧ फोटो चुनें<input type="file" id="postImage" accept="image/*"></label><span id="fileName" class="muted">अभी कोई फोटो नहीं चुनी</span></div>
+          <div class="upload-row"><label class="upload-btn">▧ फोटो चुनें<input type="file" id="postImage" accept="image/*,video/*"></label><span id="fileName" class="muted">अभी कोई फोटो नहीं चुनी</span></div>
           <div id="imagePreview" class="image-preview"></div>
           <button class="primary publish-btn" type="submit">पोस्ट प्रकाशित करें →</button>
         </form>
@@ -94,7 +94,7 @@
       <section id="profilePage" class="page">
         <div class="profile-cover"><div class="cover-glow"></div><span>अपनी पहचान, अपनी आवाज़, अपना भारत 🇮🇳</span></div>
         <div class="card profile-card">
-          <div class="profile-top"><div class="avatar profile-avatar">BB</div><button class="outline" id="editProfile">प्रोफाइल संपादित करें</button></div>
+          <div class="profile-top"><div class="avatar profile-avatar">BB</div><div class="profile-tools"><label class="outline upload-btn">प्रोफाइल फोटो बदलें<input type="file" id="profilePhoto" accept="image/*"></label><button class="outline" id="editProfile">प्रोफाइल संपादित करें</button></div></div>
           <h1 id="profileName">बृजेश बैरवा <span class="verified">✓</span></h1><p class="muted">@brijeshbairwa · खंडार, राजस्थान, भारत</p>
           <p>Dream · Create · Grow ✨</p>
           <div class="stats"><div><b id="postCount">0</b><small>पोस्ट</small></div><div><b>245</b><small>दोस्त</small></div><div><b>1.2K</b><small>फॉलोअर्स</small></div></div>
