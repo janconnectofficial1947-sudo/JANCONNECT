@@ -114,7 +114,92 @@ function renderPosts(target="#feed",list=posts){
     }catch(e){console.error(e);toast("लाइक नहीं हो पाया। Firestore Rules जांचें।")}
     finally{b.disabled=false}
   });
-  el.querySelectorAll(".post-card .comment-btn").forEach(b=>b.onclick=async()=>{
+  
+el.querySelectorAll(".post-card .comment-btn").forEach(b=>b.onclick=()=>{
+  if(!currentUser){showAuth(true);return;}
+
+  const card=b.closest(".post-card");
+  const postId=b.dataset.id;
+
+  let panel=card.querySelector(".comments-panel");
+
+  if(panel){
+    panel.remove();
+    return;
+  }
+
+  panel=document.createElement("div");
+  panel.className="comments-panel";
+  panel.style.cssText="padding:14px;border-top:1px solid #ddd;margin-top:10px;";
+  panel.innerHTML=`
+    <h3>सभी टिप्पणियाँ</h3>
+    <div class="comments-list">लोड हो रही हैं...</div>
+    <form class="comment-form" style="display:flex;gap:8px;margin-top:12px;">
+      <input class="comment-input" placeholder="अपनी टिप्पणी लिखें..." required
+        style="flex:1;min-width:0;padding:10px;border:1px solid #ccc;border-radius:20px;">
+      <button type="submit" style="padding:8px 14px;border:0;border-radius:20px;">
+        भेजें
+      </button>
+    </form>
+  `;
+
+  card.appendChild(panel);
+
+  const list=panel.querySelector(".comments-list");
+  const commentQuery=query(
+    collection(db,"posts",postId,"comments"),
+    orderBy("createdAt","asc")
+  );
+
+  const stop=onSnapshot(commentQuery,snap=>{
+    if(snap.empty){
+      list.innerHTML="<p>अभी कोई टिप्पणी नहीं है।</p>";
+      return;
+    }
+
+    list.innerHTML=snap.docs.map(d=>{
+      const c=d.data();
+      return `<div style="padding:9px 0;border-bottom:1px solid #eee;">
+        <b>${escapeHtml(c.authorName||"JANCONNECT यूजर")}</b>
+        <p>${escapeHtml(c.text||"")}</p>
+        <small>${escapeHtml(formatTime(c.createdAt))}</small>
+      </div>`;
+    }).join("");
+  },err=>{
+    console.error(err);
+    list.textContent="टिप्पणियाँ लोड नहीं हो पाईं।";
+  });
+
+  panel.querySelector(".comment-form").onsubmit=async e=>{
+    e.preventDefault();
+    const input=panel.querySelector(".comment-input");
+    const message=input.value.trim();
+    if(!message)return;
+
+    const send=panel.querySelector("button");
+    send.disabled=true;
+
+    try{
+      await addDoc(collection(db,"posts",postId,"comments"),{
+        uid:currentUser.uid,
+        authorName:currentUser.displayName||currentUser.email,
+        text:message,
+        createdAt:serverTimestamp()
+      });
+      input.value="";
+      toast("टिप्पणी प्रकाशित हो गई।");
+      await refreshPostCounts(card,postId);
+    }catch(err){
+      console.error(err);
+      toast("टिप्पणी नहीं जुड़ पाई।");
+    }finally{
+      send.disabled=false;
+    }
+  };
+
+  panel.addEventListener("remove",stop);
+});
+  
     if(!currentUser){showAuth(true);return}
     const message=prompt("अपनी टिप्पणी लिखें:");
     if(!message||!message.trim())return;
