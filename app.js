@@ -443,12 +443,21 @@ $("#friendsList").addEventListener("click",async e=>{
           ? m.createdAt.toDate().toLocaleString("hi-IN")
           : "";
 
-        return `<div style="text-align:${mine?"right":"left"};margin:10px 0;">
-          <span style="display:inline-block;background:${mine?"#d9fdd3":"#eeeeee"};color:#222;padding:10px 14px;border-radius:12px;max-width:80%;overflow-wrap:anywhere;">
-            ${escapeHtml(m.text)}
-            <small style="display:block;font-size:10px;margin-top:5px;">${escapeHtml(time)}</small>
-          </span>
-        </div>`;
+        
+const mediaHtml = m.mediaUrl
+  ? (m.mediaType === "video"
+      ? `<video src="${escapeHtml(m.mediaUrl)}" controls style="display:block;max-width:100%;max-height:250px;border-radius:10px;margin-top:8px;"></video>`
+      : `<img src="${escapeHtml(m.mediaUrl)}" alt="फोटो" style="display:block;max-width:100%;max-height:250px;border-radius:10px;margin-top:8px;">`)
+  : "";
+
+return `<div style="text-align:${mine?"right":"left"};margin:10px 0;">
+  <div style="display:inline-block;background:${mine?"#d9fdd3":"#eeeeee"};color:#222;padding:10px 14px;border-radius:12px;max-width:80%;overflow-wrap:anywhere;">
+    ${escapeHtml(m.text)}
+    ${mediaHtml}
+    <small style="display:block;font-size:10px;margin-top:5px;">${escapeHtml(time)}</small>
+  </div>
+</div>`;
+        
       }).join("")||"<p class='muted'>अभी कोई मैसेज नहीं है। बातचीत शुरू करें।</p>";
 
       $("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;
