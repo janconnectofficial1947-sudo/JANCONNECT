@@ -248,11 +248,9 @@ async function subscribeFeed(){
       ))
     ]);
 
-    const friendIds=new Set([
-      uid,
-      ...sentSnap.docs.map(d=>d.data().receiverId),
-      ...receivedSnap.docs.map(d=>d.data().senderId)
-    ]);
+    const followingIds=new Set(
+  followsSnap.docs.map(d=>d.data().followingId)
+);
 
     const q=query(
       collection(db,"posts"),
