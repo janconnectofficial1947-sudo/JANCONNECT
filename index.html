@@ -122,7 +122,16 @@
       </section>
 
       <section id="profilePage" class="page">
-        <div class="profile-cover"><div class="cover-glow"></div><span>अपनी पहचान, अपनी आवाज़, अपना भारत 🇮🇳</span></div>
+        <div class="profile-cover" id="profileCover">
+  <div class="cover-glow"></div>
+
+  <span>अपनी पहचान, अपनी आवाज़, अपना भारत 🇮🇳</span>
+
+  <label class="cover-upload-btn">
+    📷 कवर फोटो बदलें
+    <input type="file" id="coverPhoto" accept="image/*" hidden>
+  </label>
+        </div>
         <div class="card profile-card">
           <div class="profile-top"><div class="avatar profile-avatar">BB</div><div class="profile-tools"><label class="outline upload-btn">प्रोफाइल फोटो बदलें<input type="file" id="profilePhoto" accept="image/*"></label><button class="outline" id="editProfile">प्रोफाइल संपादित करें</button></div></div>
           <h1 id="profileName">बृजेश बैरवा <span class="verified">✓</span></h1><p class="muted">@brijeshbairwa · खंडार, राजस्थान, भारत</p>
