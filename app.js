@@ -68,6 +68,9 @@ function showPage(page){
 }
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $$("[data-goto]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.goto)));
+$("#topAvatar").addEventListener("click",()=>{
+  showPage("profile");
+});
 
 function formatTime(ts){
   if(!ts)return "अभी-अभी";
