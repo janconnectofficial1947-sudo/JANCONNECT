@@ -134,7 +134,9 @@
         </div>
         <div class="card profile-card">
           <div class="profile-top"><div class="avatar profile-avatar">BB</div><div class="profile-tools"><label class="outline upload-btn">प्रोफाइल फोटो बदलें<input type="file" id="profilePhoto" accept="image/*"></label><button class="outline" id="editProfile">प्रोफाइल संपादित करें</button></div></div>
-          <h1 id="profileName">बृजेश बैरवा <span class="verified">✓</span></h1><p class="muted">@brijeshbairwa · खंडार, राजस्थान, भारत</p>
+          <h1 id="profileName">बृजेश बैरवा <span class="verified">✓</span></h1><p class="muted" id="profileUsername">@username</p>
+<p class="muted" id="janconnectId">JANCONNECT ID: अभी उपलब्ध नहीं</p>
+<p>Dream · Create · Grow ✨</p>
           <p>Dream · Create · Grow ✨</p>
           <div class="stats"><div><b id="postCount">0</b><small>पोस्ट</small></div><div><b>245</b><small>दोस्त</small></div><div><b>1.2K</b><small>फॉलोअर्स</small></div></div>
           <div class="profile-bio">अपने विचार, अपनी रचनात्मकता और अपने समुदाय के साथ आगे बढ़ें।</div>
@@ -163,6 +165,18 @@
     <div id="nameField" class="auth-field">
       <label for="authName">आपका नाम</label>
       <input id="authName" type="text" autocomplete="name" placeholder="जैसे: बृजेश बैरवा">
+    </div>
+    <div id="usernameField" class="auth-field" style="display:none;">
+  <label for="authUsername">Username</label>
+  <input
+    id="authUsername"
+    type="text"
+    placeholder="जैसे: brijeshbairwa"
+    minlength="3"
+    maxlength="20"
+    autocomplete="username"
+  >
+  <small>3–20 अक्षर, अंग्रेजी के छोटे अक्षर, नंबर और अंडरस्कोर।</small>
     </div>
     <div class="auth-field">
       <label for="authEmail">ईमेल</label>
