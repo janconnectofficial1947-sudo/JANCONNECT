@@ -343,6 +343,11 @@ async function loadPeople(){
         <b>${escapeHtml(u.displayName||"JANCONNECT यूजर")}</b>
         <small>JANCONNECT सदस्य</small>
         <button class="connect-btn" data-action="${action}" data-uid="${escapeHtml(u.uid)}" type="button">${button}</button>
+
+<button class="follow-btn" data-follow-uid="${escapeHtml(u.uid)}" type="button">
+  ${followingIds.has(u.uid)?"Following":"＋ Follow"}
+</button>
+      </div>`;
       </div>`;
     }).join("")||"<p>अभी कोई दूसरा रजिस्टर्ड यूजर नहीं है।</p>";
 
