@@ -294,13 +294,14 @@ async function loadPeople(){
   try{
     const uid=currentUser.uid;
 
-    const [usersSnap,sentSnap,receivedSnap,friendsSentSnap,friendsReceivedSnap]=await Promise.all([
-      getDocs(collection(db,"users")),
-      getDocs(query(collection(db,"friendRequests"),where("senderId","==",uid))),
-      getDocs(query(collection(db,"friendRequests"),where("receiverId","==",uid))),
-      getDocs(query(collection(db,"friendships"),where("senderId","==",uid))),
-      getDocs(query(collection(db,"friendships"),where("receiverId","==",uid)))
-    ]);
+    const [usersSnap,sentSnap,receivedSnap,friendsSentSnap,friendsReceivedSnap,followsSnap]=await Promise.all([
+  getDocs(collection(db,"users")),
+  getDocs(query(collection(db,"friendRequests"),where("senderId","==",uid))),
+  getDocs(query(collection(db,"friendRequests"),where("receiverId","==",uid))),
+  getDocs(query(collection(db,"friendships"),where("senderId","==",uid))),
+  getDocs(query(collection(db,"friendships"),where("receiverId","==",uid))),
+  getDocs(query(collection(db,"follows"),where("followerId","==",uid)))
+]);
 
     const users=usersSnap.docs.map(d=>({uid:d.id,...d.data()}))
       .filter(u=>u.uid!==uid);
