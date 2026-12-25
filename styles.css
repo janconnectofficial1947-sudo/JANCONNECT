@@ -8,3 +8,35 @@
 
 /* JANCONNECT media upload additions */
 .post-media{display:block;width:100%;max-height:560px;object-fit:contain;background:#111;border-radius:14px;margin:12px 0}.profile-tools{display:flex;gap:8px;flex-wrap:wrap}.profile-tools .upload-btn{cursor:pointer}.upload-btn input[type=file]{display:none}.image-preview:empty{display:none}.image-preview .post-media{margin-top:10px}
+/* JANCONNECT Feed Tabs */
+
+.feed-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+}
+
+.feed-tab {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #555;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.feed-tab.active {
+  background: #155eef;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(21,94,239,0.2);
+}
+
+.feed-tab:active {
+  transform: scale(0.97);
+}
