@@ -453,7 +453,45 @@ async function handleFriendAction(action,id){
   }
 }
 
-$("#suggestedPeople").addEventListener("click",e=>{
+$("#suggestedPeople").addEventListener("click",async e=>{
+  const btn=e.target.closest(".follow-btn");
+  if(!btn)return;
+
+  if(!currentUser){
+    showAuth(true);
+    return;
+  }
+
+  const targetId=btn.dataset.followUid;
+  const followId=currentUser.uid+"_"+targetId;
+  const followRef=doc(db,"follows",followId);
+
+  btn.disabled=true;
+
+  try{
+    const snap=await getDoc(followRef);
+
+    if(snap.exists()){
+      await deleteDoc(followRef);
+      toast("अब आप इस यूजर को Follow नहीं कर रहे हैं।");
+    }else{
+      await setDoc(followRef,{
+        followerId:currentUser.uid,
+        followingId:targetId,
+        createdAt:serverTimestamp()
+      });
+      toast("यूजर को Follow कर लिया!");
+    }
+
+    await loadPeople();
+
+  }catch(err){
+    console.error(err);
+    toast("Follow अपडेट नहीं हो पाया।");
+  }finally{
+    btn.disabled=false;
+  }
+});
   const btn=e.target.closest("button[data-action]");
   if(btn&&btn.dataset.action!=="none"){
     handleFriendAction(btn.dataset.action,btn.dataset.uid);
