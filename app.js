@@ -2,12 +2,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signOut, updateProfile
+  signInWithEmailAndPassword, signOut, updateProfile, deleteUser
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, collection, addDoc, query,
-  orderBy, onSnapshot, serverTimestamp, getDoc, getDocs,
-  deleteDoc, where, writeBatch
+orderBy, onSnapshot, serverTimestamp, getDoc, getDocs,
+deleteDoc, where, writeBatch, runTransaction
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -58,16 +58,28 @@ function updateUser(){
   $("#topAvatar").textContent=initials(name);
   $$(".side-user .avatar,.composer .avatar,.post-author .avatar,.profile-avatar").forEach(x=>{if(currentUser.photoURL){x.textContent="";x.style.backgroundImage=`url("${currentUser.photoURL}")`;x.style.backgroundSize="cover";x.style.backgroundPosition="center";}else{x.textContent=initials(name)}});
   $("#logoutBtn").textContent="लॉग आउट";
+  
   getDoc(doc(db,"users",currentUser.uid)).then(snap=>{
-  const cover=snap.data()?.coverPhotoURL;
+    const data=snap.data()||{};
 
-  if(cover){
-    $("#profileCover").style.backgroundImage=
-      `linear-gradient(#0002,#0002),url("${cover}")`;
-    $("#profileCover").style.backgroundSize="cover";
-    $("#profileCover").style.backgroundPosition="center";
-  }
-}).catch(err=>console.error("Cover photo load error:",err));
+    $("#profileUsername").textContent=
+      data.username ? "@"+data.username : "@username";
+
+    $("#janconnectId").textContent=
+      data.janconnectId
+        ? "JANCONNECT ID: "+data.janconnectId
+        : "JANCONNECT ID: अभी उपलब्ध नहीं";
+
+    const cover=data.coverPhotoURL;
+
+    if(cover){
+      $("#profileCover").style.backgroundImage=
+        `linear-gradient(#0002,#0002),url("${cover}")`;
+      $("#profileCover").style.backgroundSize="cover";
+      $("#profileCover").style.backgroundPosition="center";
+    }
+  }).catch(err=>console.error("Profile data load error:",err));
+  
 }
 function showPage(page){
   $$(".page").forEach(p=>p.classList.remove("active"));
@@ -724,14 +736,62 @@ $("#authForm").onsubmit=async e=>{
   e.preventDefault();
   const email=$("#authEmail").value.trim(),password=$("#authPassword").value;
   const name=$("#authName").value.trim();
+  const username=$("#authUsername").value.trim().toLowerCase();
   const btn=$("#authSubmit");btn.disabled=true;
   try{
-    if(authMode==="signup"){
-      if(name.length<2)throw new Error("कृपया अपना पूरा नाम लिखें।");
-      const cred=await createUserWithEmailAndPassword(auth,email,password);
-      await updateProfile(cred.user,{displayName:name});
-      await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,displayName:name,email:cred.user.email,createdAt:serverTimestamp()});
-      toast("JANCONNECT अकाउंट बन गया!");
+    
+if(authMode==="signup"){
+  if(name.length<2)throw new Error("कृपया अपना पूरा नाम लिखें।");
+
+  if(!validateUsername(username)){
+    throw new Error("Username 3–20 अक्षरों का होना चाहिए। केवल छोटे अंग्रेजी अक्षर, नंबर और अंडरस्कोर (_) इस्तेमाल करें।");
+  }
+
+  const cred=await createUserWithEmailAndPassword(auth,email,password);
+
+  try{
+    const janconnectId=createJanconnectId(cred.user.uid);
+
+    await updateProfile(cred.user,{displayName:name});
+
+    await runTransaction(db,async(transaction)=>{
+      const usernameRef=doc(db,"usernames",username);
+      const usernameSnap=await transaction.get(usernameRef);
+
+      if(usernameSnap.exists()){
+        throw new Error("यह Username पहले से किसी ने ले रखा है। दूसरा Username चुनें।");
+      }
+
+      const userRef=doc(db,"users",cred.user.uid);
+
+      transaction.set(usernameRef,{
+        uid:cred.user.uid,
+        username:username,
+        createdAt:serverTimestamp()
+      });
+
+      transaction.set(userRef,{
+        uid:cred.user.uid,
+        displayName:name,
+        email:cred.user.email,
+        username:username,
+        janconnectId:janconnectId,
+        createdAt:serverTimestamp()
+      });
+    });
+
+    toast("JANCONNECT अकाउंट बन गया!");
+
+  }catch(error){
+    try{
+      await deleteUser(cred.user);
+    }catch(cleanupError){
+      console.error("Account cleanup error:",cleanupError);
+    }
+    throw error;
+  }
+}
+    
     }else{
       await signInWithEmailAndPassword(auth,email,password);
       toast("JANCONNECT में आपका स्वागत है!");
