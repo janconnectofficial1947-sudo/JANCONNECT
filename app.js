@@ -37,12 +37,20 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 function initials(name="JANCONNECT"){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"JC"}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showAuth(show=true){$("#modal").classList.toggle("show",show)}
+function validateUsername(username){
+  return /^[a-z0-9_]{3,20}$/.test(username);
+}
+function createJanconnectId(uid){
+  return "JC"+uid.replace(/[^a-zA-Z0-9]/g,"").slice(0,10).toUpperCase();
+}
 function setAuthMode(mode){
   authMode=mode;
   const signup=mode==="signup";
   $("#authTitle").textContent=signup?"JANCONNECT पर नया अकाउंट बनाएं":"JANCONNECT में आपका स्वागत है";
   $("#authSubtitle").textContent=signup?"अपनी पहचान बनाएं और समुदाय से जुड़ें।":"अपने JANCONNECT अकाउंट में लॉगिन करें।";
   $("#nameField").style.display=signup?"block":"none";
+  $("#usernameField").style.display=signup?"block":"none";
+$("#authUsername").required=signup;
   $("#authName").required=signup;
   $("#authPassword").autocomplete=signup?"new-password":"current-password";
   $("#authSubmit").textContent=signup?"अकाउंट बनाएं →":"लॉगिन करें →";
@@ -744,7 +752,7 @@ if(authMode==="signup"){
   if(name.length<2)throw new Error("कृपया अपना पूरा नाम लिखें।");
 
   if(!validateUsername(username)){
-    throw new Error("Username 3–20 अक्षरों का होना चाहिए। केवल छोटे अंग्रेजी अक्षर, नंबर और अंडरस्कोर (_) इस्तेमाल करें।");
+  throw new Error("Username 3–20 अक्षरों का होना चाहिए। केवल छोटे अंग्रेजी अक्षर, नंबर और अंडरस्कोर (_) इस्तेमाल करें।");
   }
 
   const cred=await createUserWithEmailAndPassword(auth,email,password);
@@ -782,7 +790,7 @@ if(authMode==="signup"){
 
     toast("JANCONNECT अकाउंट बन गया!");
 
-  }catch(error){
+    }catch(error){
     try{
       await deleteUser(cred.user);
     }catch(cleanupError){
@@ -790,13 +798,15 @@ if(authMode==="signup"){
     }
     throw error;
   }
+
+}else{
+  await signInWithEmailAndPassword(auth,email,password);
+  toast("JANCONNECT में आपका स्वागत है!");
 }
-    
-    }else{
-      await signInWithEmailAndPassword(auth,email,password);
-      toast("JANCONNECT में आपका स्वागत है!");
-    }
-    showAuth(false);$("#authForm").reset();setAuthMode("login");
+
+showAuth(false);
+$("#authForm").reset();
+setAuthMode("login");
   }catch(err){
     console.error(err);
     const code=err.code||"";
