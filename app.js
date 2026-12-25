@@ -209,15 +209,84 @@ function renderProfile(){
   renderPosts("#profileFeed",mine);
   $("#postCount").textContent=String(mine.length);
 }
-function subscribeFeed(){
-  if(unsubscribeFeed)unsubscribeFeed();
-  const q=query(collection(db,"posts"),orderBy("createdAt","desc"));
-  unsubscribeFeed=onSnapshot(q,snap=>{
-    posts=snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderPosts("#feed",posts);renderProfile();
-  },err=>{
-    console.error(err);toast("पोस्ट लोड नहीं हुईं। Firestore Rules जांचें।");
+let activeFeed = "following";
+
+function setActiveFeed(type){
+  activeFeed = type;
+
+  $$(".feed-tab").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.feed===type);
   });
+
+  $("#followingFeed").style.display =
+    type==="following" ? "" : "none";
+
+  $("#recommendedFeed").style.display =
+    type==="recommended" ? "" : "none";
+}
+
+$$(".feed-tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    setActiveFeed(btn.dataset.feed);
+  });
+});
+
+async function subscribeFeed(){
+  if(unsubscribeFeed)unsubscribeFeed();
+
+  try{
+    const uid=currentUser.uid;
+
+    const [sentSnap,receivedSnap]=await Promise.all([
+      getDocs(query(
+        collection(db,"friendships"),
+        where("senderId","==",uid)
+      )),
+      getDocs(query(
+        collection(db,"friendships"),
+        where("receiverId","==",uid)
+      ))
+    ]);
+
+    const friendIds=new Set([
+      uid,
+      ...sentSnap.docs.map(d=>d.data().receiverId),
+      ...receivedSnap.docs.map(d=>d.data().senderId)
+    ]);
+
+    const q=query(
+      collection(db,"posts"),
+      orderBy("createdAt","desc")
+    );
+
+    unsubscribeFeed=onSnapshot(q,snap=>{
+      posts=snap.docs.map(d=>({
+        id:d.id,
+        ...d.data()
+      }));
+
+      const followingPosts=posts.filter(p=>
+        friendIds.has(p.authorId)
+      );
+
+      const recommendedPosts=posts.filter(p=>
+        !friendIds.has(p.authorId)
+      );
+
+      renderPosts("#followingFeed",followingPosts);
+      renderPosts("#recommendedFeed",recommendedPosts);
+
+      renderProfile();
+
+    },err=>{
+      console.error(err);
+      toast("पोस्ट लोड नहीं हुईं। Firestore Rules जांचें।");
+    });
+
+  }catch(err){
+    console.error(err);
+    toast("फीड लोड नहीं हुई।");
+  }
 }
 async function loadPeople(){
   if(!currentUser)return;
