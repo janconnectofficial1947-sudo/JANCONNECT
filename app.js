@@ -68,7 +68,14 @@ const db = getFirestore(app);
 
 const supabase = createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    accessToken: async () => {
+      const user = auth.currentUser;
+      if (!user) return null;
+      return await user.getIdToken();
+    }
+  }
 );
 
 // ======================================
