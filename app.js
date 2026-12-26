@@ -38,12 +38,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // ======================================
 
 const firebaseConfig = {
-  apiKey: "APNI_FIREBASE_API_KEY",
+  apiKey: "AIzaSyDPFNQyCJkJOazFgy27SukqXXQCMZl8GXE",
   authDomain: "janconnect-b4c8a.firebaseapp.com",
   projectId: "janconnect-b4c8a",
   storageBucket: "janconnect-b4c8a.firebasestorage.app",
-  messagingSenderId: "APNA_MESSAGING_SENDER_ID",
-  appId: "APNA_FIREBASE_APP_ID"
+  messagingSenderId: "648824492206",
+  appId: "1:648824492206:web:7b275d042ebf9fde4a9d3f",
+  measurementId: "G-83NYBZWFZ8"
 };
 
 // ======================================
