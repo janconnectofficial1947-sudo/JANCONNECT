@@ -687,18 +687,69 @@ async function uploadMedia(file,folder){
   return {url:data.publicUrl,type:file.type.startsWith("video/")?"video":"image"};
 }
 $("#postImage").addEventListener("change",e=>{const f=e.target.files[0];$("#fileName").textContent=f?f.name:"अभी कोई फोटो या वीडियो नहीं चुना";$("#imagePreview").innerHTML="";if(f){const url=URL.createObjectURL(f);$("#imagePreview").innerHTML=f.type.startsWith("video/")?`<video controls playsinline src="${url}" class="post-media"></video>`:`<img src="${url}" class="post-media" alt="चुनी गई फोटो">`;}});
+
+// PROFILE PHOTO UPLOAD
 $("#profilePhoto").addEventListener("change",async e=>{
-  $("#coverPhoto").addEventListener("change",async e=>{
   const f=e.target.files[0];
   if(!f)return;
 
-  if(!f.type.startsWith("image/")){
-    toast("कृपया केवल फोटो चुनें।");
+  if(!currentUser){
+    toast("पहले लॉगिन करें।");
     e.target.value="";
     return;
   }
 
   try{
+    if(!f.type.startsWith("image/")){
+      throw new Error("कृपया केवल फोटो चुनें।");
+    }
+
+    const media=await uploadMedia(f,"profile");
+
+    await updateProfile(currentUser,{
+      photoURL:media.url
+    });
+
+    await setDoc(doc(db,"users",currentUser.uid),{
+      photoURL:media.url,
+      updatedAt:serverTimestamp()
+    },{merge:true});
+
+    $$(".profile-avatar,.side-user .avatar,.composer .avatar,.post-author .avatar").forEach(x=>{
+      x.textContent="";
+      x.style.backgroundImage=`url("${media.url}")`;
+      x.style.backgroundSize="cover";
+      x.style.backgroundPosition="center";
+    });
+
+    $("#topAvatar").style.backgroundImage=`url("${media.url}")`;
+    $("#topAvatar").style.backgroundSize="cover";
+
+    toast("प्रोफाइल फोटो अपडेट हो गई!");
+  }catch(err){
+    console.error(err);
+    toast(err.message||"फोटो अपलोड नहीं हुई।");
+  }finally{
+    e.target.value="";
+  }
+});
+
+// COVER PHOTO UPLOAD
+$("#coverPhoto").addEventListener("change",async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+
+  if(!currentUser){
+    toast("पहले लॉगिन करें।");
+    e.target.value="";
+    return;
+  }
+
+  try{
+    if(!f.type.startsWith("image/")){
+      throw new Error("कृपया केवल फोटो चुनें।");
+    }
+
     const media=await uploadMedia(f,"cover");
 
     await setDoc(doc(db,"users",currentUser.uid),{
@@ -720,6 +771,7 @@ $("#profilePhoto").addEventListener("change",async e=>{
     e.target.value="";
   }
 });
+
   const f=e.target.files[0];if(!f)return;try{const media=await uploadMedia(f,"profile");await updateProfile(currentUser,{photoURL:media.url});await setDoc(doc(db,"users",currentUser.uid),{photoURL:media.url,updatedAt:serverTimestamp()},{merge:true});$$(".profile-avatar,.side-user .avatar,.composer .avatar,.post-author .avatar").forEach(x=>{x.textContent="";x.style.backgroundImage=`url("${media.url}")`;x.style.backgroundSize="cover";x.style.backgroundPosition="center"});toast("प्रोफाइल फोटो अपडेट हो गई।")}catch(err){console.error(err);toast(err.message||"फोटो अपलोड नहीं हुई।")}finally{e.target.value=""}});
 $("#postForm").addEventListener("submit",async e=>{
   e.preventDefault();
