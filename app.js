@@ -41,7 +41,8 @@ function validateUsername(username){
   return /^[a-z0-9_]{3,20}$/.test(username);
 }
 function createJanconnectId(uid){
-  return "JC"+uid.replace(/[^a-zA-Z0-9]/g,"").slice(0,10).toUpperCase();
+  return "JC-"+uid.replace(/-/g,"").toUpperCase();
+}
 }
 function setAuthMode(mode){
   authMode=mode;
@@ -803,7 +804,6 @@ if(authMode==="signup"){
   await signInWithEmailAndPassword(auth,email,password);
   toast("JANCONNECT में आपका स्वागत है!");
 }
-
 showAuth(false);
 $("#authForm").reset();
 setAuthMode("login");
