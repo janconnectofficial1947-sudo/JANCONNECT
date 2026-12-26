@@ -56,7 +56,7 @@ const SUPABASE_URL =
 
 const SUPABASE_KEY = "sb_publishable_tmXVOovUM6gHGLyLvZFsvw_8P9IB98F";
 
-const SUPABASE_BUCKET = "Janconnect-media";
+const SUPABASE_BUCKET = "janconnect-media";
 
 // ======================================
 // INITIALIZE SERVICES
