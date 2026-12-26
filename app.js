@@ -43,7 +43,7 @@ function validateUsername(username){
 function createJanconnectId(uid){
   return "JC-"+uid.replace(/-/g,"").toUpperCase();
 }
-}
+
 function setAuthMode(mode){
   authMode=mode;
   const signup=mode==="signup";
