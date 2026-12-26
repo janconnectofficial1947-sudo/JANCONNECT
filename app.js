@@ -53,6 +53,11 @@ const firebaseConfig = {
   measurementId: "G-83NYBZWFZ8"
 };
 
+
+// ==========================================
+// FIREBASE CONFIGURATION
+// ==========================================
+
 // INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 
@@ -74,20 +79,12 @@ const SUPABASE_KEY =
 
 const SUPABASE_BUCKET = "janconnect-media";
 
-// ==========================================
-// INITIALIZE APPLICATION
-// ==========================================
-
-const app = initializeApp(firebaseConfig);
-
-const auth = getAuth(app);
-
-const db = getFirestore(app);
-
+// INITIALIZE SUPABASE
 const supabase = createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
 
 // ==========================================
 // JANCONNECT - GLOBAL APPLICATION STATE
