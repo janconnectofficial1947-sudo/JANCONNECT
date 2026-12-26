@@ -1,198 +1,199 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#155eef">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/janconnect-icon.svg" type="image/svg+xml">
-<title>JANCONNECT — अपनी पहचान, अपनी आवाज़, अपना भारत</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6757e8">
+  <meta name="description" content="JANCONNECT — अपनी पहचान, अपनी आवाज़, अपना भारत।">
+  <title>JANCONNECT — Connect with India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="#" data-page="home" aria-label="JANCONNECT home">
-      <span class="brand-mark">j<span>j</span></span>
-      <span><b>JAN<span>CONNECT</span></b><small>अपनी पहचान, अपनी आवाज़, अपना भारत</small></span>
-    </a>
-    <label class="search"><span>⌕</span><input id="globalSearch" placeholder="लोगों, पोस्ट और पेज को खोजें..." /></label>
-    <div class="top-actions">
-      <button class="icon-btn" title="सूचनाएं" id="notifications">♧<i></i></button>
-      <button class="avatar mini" id="topAvatar" title="प्रोफाइल">BB</button>
-      <button class="login-top" id="logoutBtn">लॉग आउट</button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="side-user">
-        <div class="avatar large">BB</div>
-        <div><b id="sideName">BK Tanwar</b><small>@brijeshbairwa</small></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" data-goto="home" aria-label="JANCONNECT Home">
+        <span class="brand-mark">J</span>
+        <span class="brand-name">JAN<span>CONNECT</span></span>
+      </a>
+      <div class="top-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="globalSearch" type="search" placeholder="लोग, पोस्ट और विषय खोजें..." autocomplete="off">
       </div>
-      <nav>
-        <button class="nav-item active" data-page="home"><span>⌂</span> होम</button>
-        <button class="nav-item" data-page="explore"><span>⌕</span> एक्सप्लोर</button>
-        <button class="nav-item" data-page="friends"><span>♧</span> दोस्त</button>
-        <button class="nav-item" data-page="create"><span>＋</span> पोस्ट बनाएं</button>
-        <button class="nav-item" data-page="profile"><span>◉</span> मेरी प्रोफाइल</button>
-      </nav>
-      <div class="side-bottom">
-        <div class="side-promo"><b>भारत को जोड़ने का मंच</b><p>अपनी बात कहें, अपनी प्रतिभा दिखाएं और नए लोगों से जुड़ें।</p><span>🇮🇳 JANCONNECT</span></div>
-        <small>© 2026 JANCONNECT · डेमो संस्करण</small>
+      <div class="top-actions">
+        <button class="icon-button" id="notifications" type="button" aria-label="Notifications">♧<i></i></button>
+        <button class="top-avatar avatar" id="topAvatar" type="button" data-goto="profile" aria-label="Your profile">J</button>
+        <button class="button button-quiet" id="logoutBtn" type="button">लॉग आउट</button>
       </div>
-    </aside>
+    </header>
 
-    <main class="main-content">
-      <section id="homePage" class="page active">
-        <div class="welcome-row"><div><p class="eyebrow">आपका अपना सोशल नेटवर्क</p><h1>नमस्ते, <span id="welcomeName">बृजेश</span>! 👋</h1><p class="muted">आज आप क्या साझा करना चाहेंगे?</p></div><button class="primary" data-goto="create">＋ पोस्ट बनाएं</button></div>
-        <div class="feed-tabs card">
-  <button class="feed-tab active" data-feed="following">
-    Following
-  </button>
-  <button class="feed-tab" data-feed="recommended">
-    Recommended
-  </button>
-        </div>
-        <div class="stories card">
-          <div class="section-head"><h2>स्टोरीज़</h2><span class="muted">अपने दोस्तों की अपडेट देखें</span></div>
-          <div class="story-list">
-            <button class="story add-story" data-goto="create"><span>＋</span><small>आपकी स्टोरी</small></button>
-            <button class="story"><span class="story-avatar a1">AS</span><small>अमित शर्मा</small></button>
-            <button class="story"><span class="story-avatar a2">RK</span><small>रवि कुमार</small></button>
-            <button class="story"><span class="story-avatar a3">PK</span><small>पूजा कुमारी</small></button>
-            <button class="story"><span class="story-avatar a4">NK</span><small>नेहा</small></button>
-            <button class="story"><span class="story-avatar a5">＋</span><small>और देखें</small></button>
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="side-user">
+          <div class="avatar avatar-large">J</div>
+          <div class="side-user-copy">
+            <strong id="sideName">JANCONNECT सदस्य</strong>
+            <span id="sideUsername">@username</span>
           </div>
+        </section>
+        <nav class="side-nav" aria-label="मुख्य नेविगेशन">
+          <button class="nav-link active" data-goto="home"><span>⌂</span> होम</button>
+          <button class="nav-link" data-goto="explore"><span>⌕</span> खोजें</button>
+          <button class="nav-link" data-goto="friends"><span>♧</span> मित्र</button>
+          <button class="nav-link" data-goto="create"><span>＋</span> पोस्ट बनाएं</button>
+          <button class="nav-link" data-goto="profile"><span>◉</span> प्रोफाइल</button>
+        </nav>
+        <div class="sidebar-promo">
+          <span class="eyebrow">एक नया भारत, एक नया कनेक्शन</span>
+          <strong>अपनी बात दुनिया तक पहुँचाएं।</strong>
+          <p>आपकी पहचान। आपकी आवाज़। आपका JANCONNECT.</p>
         </div>
-        <div class="composer card">
-          <div class="avatar">BB</div><button class="composer-input" data-goto="create">आपके मन में क्या चल रहा है?</button>
-          <div class="composer-tools"><button data-goto="create">▧ फोटो</button><button data-goto="create">▷ वीडियो</button><button data-goto="create">☺ भावना</button></div>
-        </div>
-        <div id="followingFeed" class="feed"></div>
-<div id="recommendedFeed" class="feed" style="display:none;"></div>
-      </section>
+        <div class="sidebar-foot">© 2026 JANCONNECT</div>
+      </aside>
 
-      <section id="explorePage" class="page">
-        <div class="page-heading"><p class="eyebrow">नई खोज</p><h1>एक्सप्लोर करें</h1><p class="muted">लोकप्रिय पोस्ट और नए क्रिएटर्स से जुड़ें।</p></div>
-        <div class="explore-grid">
-          <article class="explore-tile tile-blue"><span>🌄</span><h3>भारत की खूबसूरती</h3><p>यात्रा और प्रकृति</p></article>
-          <article class="explore-tile tile-pink"><span>🎬</span><h3>क्रिएटर्स कॉर्नर</h3><p>वीडियो और मनोरंजन</p></article>
-          <article class="explore-tile tile-orange"><span>💡</span><h3>आज की चर्चा</h3><p>विचार और बातचीत</p></article>
-        </div>
-        <h2 class="subheading">आपके लिए सुझाए गए लोग</h2><div id="suggestedPeople" class="people-grid"></div>
-      </section>
+      <main class="main-content">
+        <section class="page active" data-page="home" id="homePage">
+          <div class="welcome-banner">
+            <div>
+              <span class="eyebrow">WELCOME TO JANCONNECT</span>
+              <h1>नमस्ते, <span id="welcomeName">दोस्त</span> 👋</h1>
+              <p>यहाँ जुड़ें, अपनी कहानी साझा करें और नई दुनिया खोजें।</p>
+            </div>
+            <div class="welcome-art" aria-hidden="true"><span>J</span><i></i><b></b></div>
+          </div>
 
-      <section id="friendsPage" class="page">
-        <div class="page-heading"><p class="eyebrow">अपना नेटवर्क बढ़ाएं</p><h1>दोस्त</h1><p class="muted">लोगों से जुड़ें और बातचीत शुरू करें।</p></div>
-        <div class="card friends-card"><div class="section-head"><h2>आपके दोस्त</h2><span class="pill">3 दोस्त</span></div><div id="friendsList"></div></div>
-        <div class="card friends-card"><div class="section-head"><h2>लोग जिन्हें आप जान सकते हैं</h2></div><div id="friendSuggestions"></div></div>
-      </section>
-      
-      <div class="card friends-card" id="chatBox" style="display:none;">
-  <div class="section-head">
-    <h2 id="chatTitle">निजी बातचीत</h2>
-    <button type="button" id="closeChat">बंद करें ×</button>
+          <section class="stories-section">
+            <div class="section-heading">
+              <div><h2>स्टोरीज़</h2><p>अपने दोस्तों की नई झलक देखें</p></div>
+              <button class="text-button" data-goto="friends">सभी देखें</button>
+            </div>
+            <div class="stories-row" id="storiesRow">
+              <button class="story-item story-add" id="addStoryBtn" type="button">
+                <span class="story-ring"><b>＋</b></span><span>आपकी स्टोरी</span>
+              </button>
+              <div class="story-empty">आपकी नई स्टोरीज़ यहाँ दिखाई देंगी।</div>
+            </div>
+          </section>
+
+          <section class="feed-layout">
+            <div class="feed-column">
+              <form class="composer card" id="quickPostForm">
+                <div class="composer-top">
+                  <div class="avatar">J</div>
+                  <button class="composer-prompt" type="button" data-goto="create">आपके मन में क्या चल रहा है?</button>
+                </div>
+                <div class="composer-bottom">
+                  <button type="button" class="composer-tool" data-goto="create">▧ <span>फोटो / वीडियो</span></button>
+                  <button type="button" class="composer-tool" data-goto="create">☺ <span>भावना</span></button>
+                  <button type="button" class="button button-primary button-small" data-goto="create">पोस्ट बनाएं</button>
+                </div>
+              </form>
+              <div class="feed-tabs">
+                <button class="feed-tab active" type="button" data-feed="following">Following Feed</button>
+                <button class="feed-tab" type="button" data-feed="recommended">Recommended Feed</button>
+              </div>
+              <div id="followingFeed" class="post-list">
+                <div class="empty-state"><span>✦</span><strong>आपकी Following Feed तैयार है</strong><p>जिन लोगों को आप फॉलो करेंगे, उनकी पोस्ट यहाँ दिखेंगी।</p></div>
+              </div>
+              <div id="recommendedFeed" class="post-list hidden">
+                <div class="empty-state"><span>✧</span><strong>आपके लिए सुझाव</strong><p>नई और लोकप्रिय पोस्ट यहाँ दिखाई देंगी।</p></div>
+              </div>
+            </div>
+            <aside class="right-column">
+              <section class="card side-card">
+                <div class="section-heading compact"><div><h3>लोगों से जुड़ें</h3><p>नए मित्र खोजें</p></div><button class="text-button" data-goto="friends">सभी</button></div>
+                <div id="suggestedPeople" class="people-list"><p class="muted-note">सुझाए गए सदस्य जल्द दिखाई देंगे।</p></div>
+              </section>
+              <section class="card side-card mini-about">
+                <span class="eyebrow">JANCONNECT COMMUNITY</span>
+                <h3>अपनी पहचान, अपनी आवाज़, अपना भारत।</h3>
+                <p>एक ऐसा मंच जहाँ हर आवाज़ की अहमियत है।</p>
+              </section>
+            </aside>
+          </section>
+        </section>
+
+        <section class="page" data-page="explore" id="explorePage">
+          <div class="page-heading"><span class="eyebrow">DISCOVER SOMETHING NEW</span><h1>खोजें <span>✦</span></h1><p>लोगों, विचारों और दिलचस्प पोस्ट से जुड़ें।</p></div>
+          <div class="explore-search card"><span>⌕</span><input id="exploreSearch" type="search" placeholder="क्या खोज रहे हैं?"><button class="button button-primary" id="exploreSearchBtn" type="button">खोजें</button></div>
+          <div class="section-heading"><div><h2>लोकप्रिय पोस्ट</h2><p>कम्युनिटी में क्या चल रहा है</p></div></div>
+          <div id="explorePosts" class="post-list"><div class="empty-state"><span>✧</span><strong>खोज शुरू करें</strong><p>नई पोस्ट और सदस्य यहाँ दिखाई देंगे।</p></div></div>
+        </section>
+
+        <section class="page" data-page="friends" id="friendsPage">
+          <div class="page-heading"><span class="eyebrow">YOUR PEOPLE</span><h1>मित्र और कनेक्शन</h1><p>नए लोगों से जुड़ें और अपने नेटवर्क को बढ़ाएं।</p></div>
+          <div class="friends-grid">
+            <section class="card"><div class="section-heading compact"><div><h2>मित्र सुझाव</h2><p>जिनसे आप जुड़ सकते हैं</p></div></div><div id="friendSuggestions" class="people-list"><p class="muted-note">सुझाव लोड हो रहे हैं...</p></div></section>
+            <section class="card"><div class="section-heading compact"><div><h2>आपके मित्र</h2><p>आपके JANCONNECT कनेक्शन</p></div></div><div id="friendsList" class="people-list"><p class="muted-note">आपके मित्र यहाँ दिखाई देंगे।</p></div></section>
+          </div>
+          <section class="card chat-card" id="chatBox">
+            <div class="chat-header"><div><h2 id="chatTitle">मैसेज</h2><p>निजी बातचीत</p></div><button id="closeChat" class="icon-button" type="button" aria-label="Close chat">×</button></div>
+            <div id="chatMessages" class="chat-messages"><div class="empty-state"><span>✉</span><strong>बातचीत शुरू करें</strong><p>किसी मित्र को चुनकर संदेश भेजें।</p></div></div>
+            <form id="chatForm" class="chat-form"><input id="chatInput" type="text" placeholder="अपना संदेश लिखें..." autocomplete="off"><input id="chatMediaInput" type="file" accept="image/*,video/*" hidden><button id="chatMediaBtn" type="button" class="icon-button" aria-label="Attach media">＋</button><button class="button button-primary" type="submit">भेजें</button></form>
+          </section>
+        </section>
+
+        <section class="page" data-page="create" id="createPage">
+          <div class="page-heading"><span class="eyebrow">SHARE YOUR MOMENT</span><h1>नई पोस्ट बनाएं</h1><p>अपनी बात, फोटो या वीडियो कम्युनिटी के साथ साझा करें।</p></div>
+          <form id="postForm" class="card create-card">
+            <div class="create-author"><div class="avatar">J</div><div><strong id="createName">आपकी प्रोफाइल</strong><span>JANCONNECT पर पोस्ट करें</span></div></div>
+            <textarea id="postText" rows="5" placeholder="आपके मन में क्या चल रहा है?"></textarea>
+            <label class="upload-zone" for="postImage"><span class="upload-icon">＋</span><strong>फोटो या वीडियो जोड़ें</strong><small>JPG, PNG, WEBP या MP4 चुनें</small><input id="postImage" type="file" accept="image/*,video/*"></label>
+            <div id="fileName" class="file-name"></div>
+            <div id="imagePreview" class="image-preview"></div>
+            <button class="button button-primary publish-button" type="submit">पोस्ट प्रकाशित करें <span>→</span></button>
+          </form>
+        </section>
+
+        <section class="page" data-page="profile" id="profilePage">
+          <div class="page-heading"><span class="eyebrow">YOUR JANCONNECT IDENTITY</span><h1>मेरी प्रोफाइल</h1><p>अपनी डिजिटल पहचान को बेहतर बनाएं।</p></div>
+          <section class="card profile-card">
+            <div class="profile-cover" id="profileCover"><label class="cover-upload" for="coverPhoto">कवर फोटो बदलें<input id="coverPhoto" type="file" accept="image/*"></label></div>
+            <div class="profile-main">
+              <label class="profile-avatar avatar avatar-xl" for="profilePhoto">J<input id="profilePhoto" type="file" accept="image/*"></label>
+              <div class="profile-details"><h2 id="profileName">JANCONNECT सदस्य</h2><p id="profileUsername">@username</p><span class="identity-chip" id="janconnectId">JANCONNECT ID: —</span></div>
+              <button class="button button-outline" id="editProfile" type="button">प्रोफाइल संपादित करें</button>
+            </div>
+            <div class="profile-stats"><div><strong id="postCount">0</strong><span>पोस्ट</span></div><div><strong id="followerCount">0</strong><span>फॉलोअर्स</span></div><div><strong id="followingCount">0</strong><span>फॉलोइंग</span></div></div>
+          </section>
+          <div class="section-heading"><div><h2>मेरी पोस्ट</h2><p>आपकी साझा की गई यादें और विचार</p></div></div>
+          <div id="profileFeed" class="post-list"><div class="empty-state"><span>▤</span><strong>अभी कोई पोस्ट नहीं</strong><p>अपनी पहली पोस्ट साझा करें।</p></div></div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="मोबाइल नेविगेशन">
+      <button class="active" data-goto="home"><span>⌂</span><small>होम</small></button>
+      <button data-goto="explore"><span>⌕</span><small>खोजें</small></button>
+      <button data-goto="create"><span class="mobile-create">＋</span><small>बनाएं</small></button>
+      <button data-goto="friends"><span>♧</span><small>मित्र</small></button>
+      <button data-goto="profile"><span>◉</span><small>प्रोफाइल</small></button>
+    </nav>
   </div>
 
-  <div id="chatMessages" style="height:300px;overflow-y:auto;padding:12px;">
-    <p class="muted">बातचीत शुरू करें।</p>
+  <div class="modal-backdrop" id="modal">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      <div class="auth-brand"><span class="brand-mark">J</span><span class="brand-name">JAN<span>CONNECT</span></span></div>
+      <span class="eyebrow">YOUR WORLD. YOUR VOICE.</span>
+      <h1 id="authTitle">वापसी पर स्वागत है!</h1>
+      <p id="authSubtitle">अपने JANCONNECT अकाउंट में लॉगिन करें।</p>
+      <form id="authForm">
+        <div id="nameField" class="form-field hidden"><label for="authName">पूरा नाम</label><input id="authName" type="text" placeholder="अपना नाम लिखें" autocomplete="name"></div>
+        <div id="usernameField" class="form-field hidden"><label for="authUsername">Username</label><input id="authUsername" type="text" placeholder="जैसे: brijesh_01" autocomplete="username"></div>
+        <div class="form-field"><label for="authEmail">ईमेल पता</label><input id="authEmail" type="email" placeholder="name@example.com" autocomplete="email" required></div>
+        <div class="form-field"><label for="authPassword">पासवर्ड</label><input id="authPassword" type="password" placeholder="कम से कम 6 अक्षर" autocomplete="current-password" required></div>
+        <div id="authError" class="form-message" role="alert"></div>
+        <button id="authSubmit" class="button button-primary auth-submit" type="submit">लॉगिन करें</button>
+      </form>
+      <p class="auth-switch-line"><span id="authSwitchText">नया अकाउंट बनाना चाहते हैं?</span> <button id="authSwitch" class="text-button" type="button">साइन अप करें</button></p>
+      <p class="auth-terms">आगे बढ़कर आप JANCONNECT की शर्तों और गोपनीयता नीति से सहमत होते हैं।</p>
+    </section>
   </div>
- 
-<form id="chatForm" style="display:flex;gap:8px;flex-wrap:wrap;">
-  <input id="chatInput" type="text" placeholder="अपना मैसेज लिखें..." style="flex:1;min-width:120px;">
 
-  <input id="chatMediaInput" type="file" accept="image/*,video/*" style="display:none;">
-
-  <button type="button" id="chatMediaBtn">📎 फोटो/वीडियो</button>
-
-  <button class="primary" type="submit">भेजें ➤</button>
-</form>
-        </div> 
-        
-      <section id="createPage" class="page">
-        <div class="page-heading"><p class="eyebrow">अपनी आवाज़ साझा करें</p><h1>नई पोस्ट बनाएं</h1><p class="muted">आपकी पोस्ट आपके JANCONNECT समुदाय तक पहुंचेगी।</p></div>
-        <form id="postForm" class="card create-card">
-          <div class="post-author"><div class="avatar">BB</div><div><b id="createName">बृजेश बैरवा</b><small>🌐 सार्वजनिक</small></div></div>
-          <textarea id="postText" required placeholder="आपके मन में क्या चल रहा है?" rows="6"></textarea>
-          <div class="upload-row"><label class="upload-btn">▧ फोटो चुनें<input type="file" id="postImage" accept="image/*,video/*"></label><span id="fileName" class="muted">अभी कोई फोटो नहीं चुनी</span></div>
-          <div id="imagePreview" class="image-preview"></div>
-          <button class="primary publish-btn" type="submit">पोस्ट प्रकाशित करें →</button>
-        </form>
-      </section>
-
-      <section id="profilePage" class="page">
-        <div class="profile-cover" id="profileCover">
-  <div class="cover-glow"></div>
-
-  <span>अपनी पहचान, अपनी आवाज़, अपना भारत 🇮🇳</span>
-
-  <label class="cover-upload-btn">
-    📷 कवर फोटो बदलें
-    <input type="file" id="coverPhoto" accept="image/*" hidden>
-  </label>
-        </div>
-        <div class="card profile-card">
-          <div class="profile-top"><div class="avatar profile-avatar">BB</div><div class="profile-tools"><label class="outline upload-btn">प्रोफाइल फोटो बदलें<input type="file" id="profilePhoto" accept="image/*"></label><button class="outline" id="editProfile">प्रोफाइल संपादित करें</button></div></div>
-          <h1 id="profileName">बृजेश बैरवा <span class="verified">✓</span></h1><p class="muted" id="profileUsername">@username</p>
-<p class="muted" id="janconnectId">JANCONNECT ID: अभी उपलब्ध नहीं</p>
-<p>Dream · Create · Grow ✨</p>
-          <p>Dream · Create · Grow ✨</p>
-          <div class="stats"><div><b id="postCount">0</b><small>पोस्ट</small></div><div><b>245</b><small>दोस्त</small></div><div><b>1.2K</b><small>फॉलोअर्स</small></div></div>
-          <div class="profile-bio">अपने विचार, अपनी रचनात्मकता और अपने समुदाय के साथ आगे बढ़ें।</div>
-        </div>
-        <h2 class="subheading">आपकी पोस्ट</h2><div id="profileFeed" class="feed"></div>
-      </section>
-    </main>
-
-    <aside class="rightbar">
-      <div class="card trend-card"><div class="section-head"><h2>आज की चर्चा</h2><span>•••</span></div><a>#JANCONNECT</a><small>भारत का अपना सोशल नेटवर्क</small><a>#अपनीआवाज</a><small>अपनी बात सब तक पहुंचाएं</small><a>#DigitalIndia</a><small>डिजिटल भारत से जुड़ें</small></div>
-      <div class="card people-card"><div class="section-head"><h2>लोगों से जुड़ें</h2><a data-goto="friends">सभी देखें</a></div><div class="person"><div class="avatar a1">AS</div><div><b>अमित शर्मा</b><small>फोटोग्राफी</small></div><button class="follow">+</button></div><div class="person"><div class="avatar a2">PK</div><div><b>पूजा कुमारी</b><small>क्रिएटर</small></div><button class="follow">+</button></div><div class="person"><div class="avatar a3">RK</div><div><b>रवि कुमार</b><small>यात्रा प्रेमी</small></div><button class="follow">+</button></div></div>
-      <div class="right-footer">हमारा भारत, हमारा नेटवर्क।<br><b>JANCONNECT</b> · डेमो प्रोटोटाइप</div>
-    </aside>
-  </div>
-  <nav class="mobile-nav">
-    <button class="active" data-page="home"><span>⌂</span>होम</button><button data-page="explore"><span>⌕</span>खोजें</button><button data-page="create"><span>＋</span>बनाएं</button><button data-page="friends"><span>♧</span>दोस्त</button><button data-page="profile"><span>◉</span>प्रोफाइल</button>
-  </nav>
-</div>
-
-<div class="modal-backdrop show" id="modal">
-  <form class="modal card" id="authForm">
-    <button type="button" class="modal-close" id="closeModal" aria-label="बंद करें">×</button>
-    <div class="brand modal-brand"><span class="brand-mark">j<span>j</span></span><span><b>JAN<span>CONNECT</span></b><small>अपनी पहचान, अपनी आवाज़, अपना भारत</small></span></div>
-    <h2 id="authTitle">JANCONNECT में आपका स्वागत है</h2>
-    <p class="muted" id="authSubtitle">अपने अकाउंट में लॉगिन करें या नया अकाउंट बनाएं।</p>
-    <div id="nameField" class="auth-field">
-      <label for="authName">आपका नाम</label>
-      <input id="authName" type="text" autocomplete="name" placeholder="जैसे: बृजेश बैरवा">
-    </div>
-    <div id="usernameField" class="auth-field" style="display:none;">
-  <label for="authUsername">Username</label>
-  <input
-    id="authUsername"
-    type="text"
-    placeholder="जैसे: brijeshbairwa"
-    minlength="3"
-    maxlength="20"
-    autocomplete="username"
-  >
-  <small>3–20 अक्षर, अंग्रेजी के छोटे अक्षर, नंबर और अंडरस्कोर।</small>
-    </div>
-    <div class="auth-field">
-      <label for="authEmail">ईमेल</label>
-      <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
-    </div>
-    <div class="auth-field">
-      <label for="authPassword">पासवर्ड</label>
-      <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="कम से कम 6 अक्षर" required>
-    </div>
-    <button class="primary full" type="submit" id="authSubmit">लॉगिन करें →</button>
-    <button type="button" class="auth-switch" id="authSwitch">नया अकाउंट बनाना है? साइन अप करें</button>
-    <small class="muted auth-note">आपका अकाउंट Firebase Authentication से सुरक्षित रूप से मैनेज होगा। अपना पासवर्ड किसी से साझा न करें।</small>
-  </form>
-</div>
-<div class="toast" id="toast"></div>
-<script type="module" src="app.js"></script>
-<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {})); }</script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
