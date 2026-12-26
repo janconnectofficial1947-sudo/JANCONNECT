@@ -54,8 +54,7 @@ const firebaseConfig = {
 const SUPABASE_URL =
   "https://ghtwavuotzivqyoskmcd.supabase.co";
 
-const SUPABASE_KEY =
-  "APNI_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_KEY = "sb_publishable_tmXVOovUM6gHGLyLvZFsvw_8P9IB98F";
 
 const SUPABASE_BUCKET = "Janconnect-media";
 
