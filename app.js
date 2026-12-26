@@ -781,7 +781,10 @@ $("#postForm").addEventListener("submit",async e=>{
     const media= file ? await uploadMedia(file,"posts") : null;
     await addDoc(collection(db,"posts"),{authorId:currentUser.uid,authorName:currentUser.displayName||currentUser.email.split("@")[0],text,mediaUrl:media?.url||"",mediaType:media?.type||"",createdAt:serverTimestamp()});
     $("#postForm").reset();$("#imagePreview").innerHTML="";$("#fileName").textContent="अभी कोई फोटो या वीडियो नहीं चुना";showPage("home");toast("आपकी पोस्ट ऑनलाइन प्रकाशित हो गई!");
-  }catch(err){console.error(err);toast("पोस्ट सेव नहीं हुई। Firestore Database और Rules जांचें।")}
+  }catch(err){
+  console.error("POST ERROR:",err);
+  toast("POST ERROR: "+(err.code||"")+" "+(err.message||"अज्ञात समस्या"));
+  }
   finally{btn.disabled=false;btn.textContent="पोस्ट प्रकाशित करें →"}
 });
 $("#editProfile").onclick=async()=>{
