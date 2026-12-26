@@ -20,12 +20,12 @@ const firebaseConfig = {
   measurementId: "G-83NYBZWFZ8"
 };
 
-const supabase = createClient("https://ghtwavuotzivqyoskmcd.supabase.co", "sb_publishable_tmXVOovUM6gHGLyLvZFsvw_8P9IB98F", {
-  accessToken: async () => (await auth.currentUser?.getIdToken(false)) ?? null
-});
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const supabase = createClient("https://ghtwavuotzivqyoskmcd.supabase.co", "sb_publishable_tmXVOovUM6gHGLyLvZFsvw_8P9IB98F", {
+  accessToken: async () => (await auth.currentUser?.getIdToken(false)) ?? null
+});
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>[...document.querySelectorAll(s)];
 let currentUser = null;
@@ -519,7 +519,7 @@ $("#suggestedPeople").addEventListener("click",async e=>{
     }catch(err){
       console.error(err);
       toast("Follow अपडेट नहीं हो पाया।");
-    }finally{
+     }finally{
       followBtn.disabled=false;
     }
 
@@ -656,7 +656,7 @@ $("#chatForm").addEventListener("submit",async e=>{
   }catch(err){
     console.error(err);
     toast(err.message||"मैसेज नहीं भेजा गया।");
-  }finally{
+   }finally{
     btn.disabled=false;
   }
 });
@@ -681,9 +681,9 @@ async function uploadMedia(file,folder){
   if(file.size>max*1024*1024)throw new Error(`फाइल ${max} MB से छोटी होनी चाहिए।`);
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const path=`${currentUser.uid}/${folder}/${Date.now()}_${safeName}`;
-  const {error}=await supabase.storage.from("janconnect-media").upload(path,file,{upsert:false,contentType:file.type});
+  const {error}=await supabase.storage.from("Janconnect-media").upload(path,file,{upsert:false,contentType:file.type});
   if(error)throw error;
-  const {data}=supabase.storage.from("janconnect-media").getPublicUrl(path);
+  const {data}=supabase.storage.from("Janconnect-media").getPublicUrl(path);
   return {url:data.publicUrl,type:file.type.startsWith("video/")?"video":"image"};
 }
 $("#postImage").addEventListener("change",e=>{const f=e.target.files[0];$("#fileName").textContent=f?f.name:"अभी कोई फोटो या वीडियो नहीं चुना";$("#imagePreview").innerHTML="";if(f){const url=URL.createObjectURL(f);$("#imagePreview").innerHTML=f.type.startsWith("video/")?`<video controls playsinline src="${url}" class="post-media"></video>`:`<img src="${url}" class="post-media" alt="चुनी गई फोटो">`;}});
@@ -772,7 +772,6 @@ $("#coverPhoto").addEventListener("change",async e=>{
   }
 });
 
-  const f=e.target.files[0];if(!f)return;try{const media=await uploadMedia(f,"profile");await updateProfile(currentUser,{photoURL:media.url});await setDoc(doc(db,"users",currentUser.uid),{photoURL:media.url,updatedAt:serverTimestamp()},{merge:true});$$(".profile-avatar,.side-user .avatar,.composer .avatar,.post-author .avatar").forEach(x=>{x.textContent="";x.style.backgroundImage=`url("${media.url}")`;x.style.backgroundSize="cover";x.style.backgroundPosition="center"});toast("प्रोफाइल फोटो अपडेट हो गई।")}catch(err){console.error(err);toast(err.message||"फोटो अपलोड नहीं हुई।")}finally{e.target.value=""}});
 $("#postForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!currentUser){showAuth(true);return}
@@ -843,7 +842,7 @@ if(authMode==="signup"){
 
     toast("JANCONNECT अकाउंट बन गया!");
 
-    }catch(error){
+     }catch(error){
     try{
       await deleteUser(cred.user);
     }catch(cleanupError){
