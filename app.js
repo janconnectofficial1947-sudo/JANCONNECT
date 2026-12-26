@@ -2840,3 +2840,545 @@ function downloadProfileQRCode(uid) {
   link.target = "_blank";
   link.click();
 }
+// ==========================================
+// PART 16 - SHARE PROFILE QR CODE
+// ==========================================
+
+async function shareProfileQRCode(uid) {
+  try {
+    const qrData = getProfileQRData(uid);
+
+    if (!qrData) {
+      return toast("Profile link नहीं मिला।");
+    }
+
+    if (navigator.share) {
+      await navigator.share({
+        title: "My JANCONNECT Profile",
+        text: "मुझे JANCONNECT पर फॉलो करें!",
+        url: qrData
+      });
+    } else {
+      await navigator.clipboard.writeText(qrData);
+      toast("Profile link कॉपी हो गया!");
+    }
+
+  } catch (error) {
+    console.error("QR Share Error:", error);
+    toast("Share नहीं हो पाया।");
+  }
+}
+// ==========================================
+// PART 16 - GET PROFILE QR IMAGE URL
+// ==========================================
+
+function getProfileQRImageURL(uid) {
+  try {
+    const qrData = getProfileQRData(uid);
+
+    if (!qrData) return "";
+
+    return (
+      "https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=" +
+      encodeURIComponent(qrData)
+    );
+
+  } catch (error) {
+    console.error("QR Image URL Error:", error);
+    return "";
+  }
+}
+// ==========================================
+// PART 17 - CREATE POST
+// ==========================================
+
+async function createJanconnectPost(caption, mediaURL = "") {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("पोस्ट करने के लिए पहले Login करें।");
+    }
+
+    const postData = {
+      uid: user.uid,
+      caption: caption.trim(),
+      mediaURL: mediaURL,
+      likesCount: 0,
+      commentsCount: 0,
+      createdAt: serverTimestamp()
+    };
+
+    await addDoc(collection(db, "posts"), postData);
+
+    toast("आपकी पोस्ट सफलतापूर्वक प्रकाशित हो गई! 🎉");
+
+  } catch (error) {
+    console.error("Create Post Error:", error);
+    toast("पोस्ट प्रकाशित नहीं हो सकी।");
+  }
+}
+// ==========================================
+// PART 17 - EDIT POST
+// ==========================================
+
+async function editJanconnectPost(postId, newCaption) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("पहले Login करें।");
+    }
+
+    if (!postId || !newCaption.trim()) {
+      return toast("पोस्ट की जानकारी सही भरें।");
+    }
+
+    const postRef = doc(db, "posts", postId);
+    const postSnap = await getDoc(postRef);
+
+    if (!postSnap.exists()) {
+      return toast("पोस्ट नहीं मिली।");
+    }
+
+    if (postSnap.data().uid !== user.uid) {
+      return toast("आप केवल अपनी पोस्ट एडिट कर सकते हैं।");
+    }
+
+    await updateDoc(postRef, {
+      caption: newCaption.trim(),
+      updatedAt: serverTimestamp()
+    });
+
+    toast("पोस्ट अपडेट हो गई! 🎉");
+
+  } catch (error) {
+    console.error("Edit Post Error:", error);
+    toast("पोस्ट अपडेट नहीं हो सकी।");
+  }
+}
+// ==========================================
+// PART 17 - DELETE POST
+// ==========================================
+
+async function deleteJanconnectPost(postId) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("पहले Login करें।");
+    }
+
+    if (!postId) {
+      return toast("Post ID नहीं मिली।");
+    }
+
+    const postRef = doc(db, "posts", postId);
+    const postSnap = await getDoc(postRef);
+
+    if (!postSnap.exists()) {
+      return toast("पोस्ट नहीं मिली।");
+    }
+
+    if (postSnap.data().uid !== user.uid) {
+      return toast("आप केवल अपनी पोस्ट डिलीट कर सकते हैं।");
+    }
+
+    await deleteDoc(postRef);
+
+    toast("पोस्ट डिलीट हो गई!");
+
+  } catch (error) {
+    console.error("Delete Post Error:", error);
+    toast("पोस्ट डिलीट नहीं हो सकी।");
+  }
+}
+// ==========================================
+// PART 17 - LOAD POSTS
+// ==========================================
+
+async function loadJanconnectPosts(maxPosts = 20) {
+  try {
+    const postsQuery = query(
+      collection(db, "posts"),
+      orderBy("createdAt", "desc"),
+      limit(maxPosts)
+    );
+
+    const snapshot = await getDocs(postsQuery);
+
+    return snapshot.docs.map((postDoc) => ({
+      id: postDoc.id,
+      ...postDoc.data()
+    }));
+
+  } catch (error) {
+    console.error("Load Posts Error:", error);
+    toast("पोस्ट लोड नहीं हो सकीं।");
+    return [];
+  }
+}
+// ==========================================
+// PART 17 - LIKE POST
+// ==========================================
+
+async function likeJanconnectPost(postId) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("Like करने के लिए पहले Login करें।");
+    }
+
+    if (!postId) {
+      return toast("Post ID नहीं मिली।");
+    }
+
+    const postRef = doc(db, "posts", postId);
+    const likeRef = doc(db, "posts", postId, "likes", user.uid);
+
+    await runTransaction(db, async (transaction) => {
+      const postSnap = await transaction.get(postRef);
+      const likeSnap = await transaction.get(likeRef);
+
+      if (!postSnap.exists()) {
+        throw new Error("Post not found");
+      }
+
+      if (likeSnap.exists()) return;
+
+      transaction.set(likeRef, {
+        uid: user.uid,
+        createdAt: serverTimestamp()
+      });
+
+      transaction.update(postRef, {
+        likesCount: (postSnap.data().likesCount || 0) + 1
+      });
+    });
+
+    toast("पोस्ट Like हो गई! ❤️");
+
+  } catch (error) {
+    console.error("Like Post Error:", error);
+    toast("Like नहीं हो सकी।");
+  }
+}
+// ==========================================
+// PART 17 - UNLIKE POST
+// ==========================================
+
+async function unlikeJanconnectPost(postId) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("पहले Login करें।");
+    }
+
+    const postRef = doc(db, "posts", postId);
+    const likeRef = doc(db, "posts", postId, "likes", user.uid);
+
+    await runTransaction(db, async (transaction) => {
+      const postSnap = await transaction.get(postRef);
+      const likeSnap = await transaction.get(likeRef);
+
+      if (!postSnap.exists() || !likeSnap.exists()) return;
+
+      transaction.delete(likeRef);
+
+      transaction.update(postRef, {
+        likesCount: Math.max(
+          0,
+          (postSnap.data().likesCount || 0) - 1
+        )
+      });
+    });
+
+    toast("Like हटा दी गई।");
+
+  } catch (error) {
+    console.error("Unlike Post Error:", error);
+    toast("Like नहीं हट सकी।");
+  }
+}
+// ==========================================
+// PART 17 - CHECK POST LIKE STATUS
+// ==========================================
+
+async function hasLikedJanconnectPost(postId) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user || !postId) return false;
+
+    const likeRef = doc(
+      db,
+      "posts",
+      postId,
+      "likes",
+      user.uid
+    );
+
+    const likeSnap = await getDoc(likeRef);
+
+    return likeSnap.exists();
+
+  } catch (error) {
+    console.error("Check Like Error:", error);
+    return false;
+  }
+}
+// ==========================================
+// PART 17 - ADD COMMENT
+// ==========================================
+
+async function addJanconnectComment(postId, commentText) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("कमेंट करने के लिए पहले Login करें।");
+    }
+
+    const text = commentText.trim();
+
+    if (!postId || !text) {
+      return toast("कृपया कमेंट लिखें।");
+    }
+
+    const postRef = doc(db, "posts", postId);
+    const postSnap = await getDoc(postRef);
+
+    if (!postSnap.exists()) {
+      return toast("पोस्ट नहीं मिली।");
+    }
+
+    await addDoc(
+      collection(db, "posts", postId, "comments"),
+      {
+        uid: user.uid,
+        username: user.displayName || "JANCONNECT User",
+        text: text,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    await updateDoc(postRef, {
+      commentsCount: (postSnap.data().commentsCount || 0) + 1
+    });
+
+    toast("कमेंट प्रकाशित हो गया! 💬");
+
+  } catch (error) {
+    console.error("Add Comment Error:", error);
+    toast("कमेंट प्रकाशित नहीं हो सका।");
+  }
+}
+// ==========================================
+// PART 17 - LOAD COMMENTS
+// ==========================================
+
+async function loadJanconnectComments(postId, maxComments = 30) {
+  try {
+    if (!postId) return [];
+
+    const commentsQuery = query(
+      collection(db, "posts", postId, "comments"),
+      orderBy("createdAt", "desc"),
+      limit(maxComments)
+    );
+
+    const snapshot = await getDocs(commentsQuery);
+
+    return snapshot.docs.map((commentDoc) => ({
+      id: commentDoc.id,
+      ...commentDoc.data()
+    }));
+
+  } catch (error) {
+    console.error("Load Comments Error:", error);
+    toast("कमेंट लोड नहीं हो सके।");
+    return [];
+  }
+}
+// ==========================================
+// PART 17 - DELETE COMMENT
+// ==========================================
+
+async function deleteJanconnectComment(postId, commentId) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("पहले Login करें।");
+    }
+
+    if (!postId || !commentId) {
+      return toast("Comment की जानकारी नहीं मिली।");
+    }
+
+    const commentRef = doc(
+      db,
+      "posts",
+      postId,
+      "comments",
+      commentId
+    );
+
+    const commentSnap = await getDoc(commentRef);
+
+    if (!commentSnap.exists()) {
+      return toast("कमेंट नहीं मिला।");
+    }
+
+    if (commentSnap.data().uid !== user.uid) {
+      return toast("आप केवल अपना कमेंट डिलीट कर सकते हैं।");
+    }
+
+    await deleteDoc(commentRef);
+
+    const postRef = doc(db, "posts", postId);
+    const postSnap = await getDoc(postRef);
+
+    if (postSnap.exists()) {
+      await updateDoc(postRef, {
+        commentsCount: Math.max(
+          0,
+          (postSnap.data().commentsCount || 0) - 1
+        )
+      });
+    }
+
+    toast("कमेंट डिलीट हो गया!");
+
+  } catch (error) {
+    console.error("Delete Comment Error:", error);
+    toast("कमेंट डिलीट नहीं हो सका।");
+  }
+}
+// ==========================================
+// PART 17 - EDIT COMMENT
+// ==========================================
+
+async function editJanconnectComment(postId, commentId, newText) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("पहले Login करें।");
+    }
+
+    const text = newText.trim();
+
+    if (!postId || !commentId || !text) {
+      return toast("कमेंट की जानकारी सही भरें।");
+    }
+
+    const commentRef = doc(
+      db,
+      "posts",
+      postId,
+      "comments",
+      commentId
+    );
+
+    const commentSnap = await getDoc(commentRef);
+
+    if (!commentSnap.exists()) {
+      return toast("कमेंट नहीं मिला।");
+    }
+
+    if (commentSnap.data().uid !== user.uid) {
+      return toast("आप केवल अपना कमेंट एडिट कर सकते हैं।");
+    }
+
+    await updateDoc(commentRef, {
+      text: text,
+      updatedAt: serverTimestamp()
+    });
+
+    toast("कमेंट अपडेट हो गया! ✨");
+
+  } catch (error) {
+    console.error("Edit Comment Error:", error);
+    toast("कमेंट अपडेट नहीं हो सका।");
+  }
+}
+// ==========================================
+// PART 17 - SHARE POST
+// ==========================================
+
+async function shareJanconnectPost(postId) {
+  try {
+    if (!postId) {
+      return toast("Post ID नहीं मिली।");
+    }
+
+    const postURL =
+      window.location.origin +
+      window.location.pathname +
+      "?post=" +
+      encodeURIComponent(postId);
+
+    if (navigator.share) {
+      await navigator.share({
+        title: "JANCONNECT Post",
+        text: "यह पोस्ट JANCONNECT पर देखें!",
+        url: postURL
+      });
+    } else {
+      await navigator.clipboard.writeText(postURL);
+      toast("पोस्ट लिंक कॉपी हो गया!");
+    }
+
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Share Post Error:", error);
+      toast("पोस्ट शेयर नहीं हो सकी।");
+    }
+  }
+}
+// ==========================================
+// PART 17 - SAVE POST
+// ==========================================
+
+async function saveJanconnectPost(postId) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      return toast("पहले Login करें।");
+    }
+
+    if (!postId) {
+      return toast("Post ID नहीं मिली।");
+    }
+
+    const postRef = doc(db, "posts", postId);
+    const postSnap = await getDoc(postRef);
+
+    if (!postSnap.exists()) {
+      return toast("पोस्ट नहीं मिली।");
+    }
+
+    const savedPostRef = doc(
+      db,
+      "users",
+      user.uid,
+      "savedPosts",
+      postId
+    );
+
+    await setDoc(savedPostRef, {
+      postId: postId,
+      savedAt: serverTimestamp()
+    });
+
+    toast("पोस्ट Saved हो गई! 🔖");
+
+  } catch (error) {
+    console.error("Save Post Error:", error);
+    toast("पोस्ट सेव नहीं हो सकी।");
+  }
+}
